@@ -4,11 +4,12 @@
   "description": "",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "node build.mjs --dev"
+    "dev": "node build.mjs --dev",
+    "release": "node build.mjs docs/index.html"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "esbuild": "^0.28.2",
     "three": "^0.188.0"

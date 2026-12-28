@@ -4,6 +4,10 @@
 
 It is built with Three.js. Every model, texture and sound is generated in code, and the build is a single HTML file that works offline.
 
+## Play
+
+https://jayhub06.github.io/monitor-enemy-powers/
+
 ## Build
 
 ```
@@ -32,6 +36,11 @@ Phones and tablets get on-screen buttons.
 ## Folders
 
 - `src/` the game. `forms.js` lists the stages and organs, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
+- `docs/` the published build that GitHub Pages serves. Update it with `npm run release`.
 - `test/` browser test scripts. They need Playwright, which is not in `package.json`. `bot.js` plays the game by itself.
 
 Versions 1 to 5 are separate commits.
+
+## Licence
+
+Copyright (c) 2026 jayhub06. All rights reserved. Free to play, share by link, stream and record. Not open source: please don't re-host, sell or reuse the code without permission. See [LICENSE](LICENSE). Three.js is under the MIT licence, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
