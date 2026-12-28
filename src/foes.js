@@ -37,7 +37,7 @@ export const DEF = {
 };
 export const foes = { beaten: {}, DEF };
 // everybody but the last one got a thicker hide the day he learned to use what he eats
-const HARD = id => id === 'azat' ? .30 : [1, .8, .38, .34, .36, .36, .36, .36][STG[id]] || .4;
+const HARD = id => id === 'azat' ? .16 : [1, .8, .38, .34, .35, .32, .27, .26][STG[id]] || .4;
 let shotG, shotM = {};
 export class Foe {
   constructor(id, x, z, hp = 100) { const d = this.d = DEF[id], l = G.liz; this.u = CU = mkU(d); uF.uFTe.value = uF.uFHit.value = 0; this.id = id; this.name = `${d.th} ${d.en}`; this.th = d.th; this.en = d.en; this.s = d.size(l.L); this.hp = hp; this.x = x; this.z = z; this.y = 0; this.yaw = Math.atan2(l.pos.x - x, l.pos.z - z); this.extra = []; this.g = new THREE.Group(); this.w = 0; this.sp = 0; this.mv = 0; this.anim = { w: 0, h: 0 }; this.down = 0; this.look = 0; this.cds = {}; this.st = 'in'; this.t = 2.6; this.mi = 0; this.ch_ = 0; this.lift = 0; this.acc = 0; this.balls = []; d.build(this); CU = null; this.g.scale.setScalar(this.s); if (G.warmFoe) G.warmFoe(this.g, () => { if (G.foe === this || !this.gone_) G.scene.add(this.g); }); else G.scene.add(this.g); this.py = d.sea ? l.pos.y : d.fly ? l.L * .3 : 0; if (d.fly) this.y = -this.s * .3; this.ground(0, 1); if (!d.fly && !d.sea) this.rz = 1; G.foe = this; (G.marks ||= []).push(this); G.ui.foeBar(this); d.voice(this); emit('foe', this); G.shake(.5); if (!d.sea && !d.fly) { fx.dust(x, this.y, z, this.s * .16, 12); fx.ring(x, this.y + .1, z, this.s * 1.4, 1); } }
