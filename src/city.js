@@ -166,9 +166,9 @@ export function spawnChunk(P, dim, x, y, z, vx, vy, vz, off) {
 export function collapse(b, px, py, pz, dx, dz, by) {
   if (!b.alive) return; b.alive = false; b.dmg = 1; for (const c of b.cols) city.grid.del(c, c.x0, c.z0, c.x1, c.z1);
   m4.makeScale(0, 0, 0); for (const p of b.parts) { stat.setMatrixAt(p.i, m4); mLo = Math.min(mLo, p.i); mHi = Math.max(mHi, p.i); mDirty = true; }
-  let nd = 0; for (const e of b.decor) { e.kind.remove(e); if (nd++ < 14 && e.kind !== K.awn) G.toss?.(e, (Math.random() - .5) * 8, 4 + Math.random() * 6, (Math.random() - .5) * 8); }
+  const busy = G.L > 165 && city.tips.length + city.pans.length > 9; let nd = busy ? 99 : 0; for (const e of b.decor) { e.kind.remove(e); if (nd++ < 14 && e.kind !== K.awn) G.toss?.(e, (Math.random() - .5) * 8, 4 + Math.random() * 6, (Math.random() - .5) * 8); }
   const l = hyp(dx, dz) || 1; dx /= l; dz /= l; if (!isFinite(dx) || (dx === 0 && dz === 0)) { const a = Math.random() * TAU; dx = Math.cos(a); dz = Math.sin(a); }
-  const mw = Math.min(b.w, b.d); emit('collapse', { b, by }); G.audio?.collapse(b.x, b.z, clamp(b.h / 60, .25, 2));
+  const mw = Math.min(b.w, b.d); emit('collapse', { b, by }); if (busy) { rubble(b); b.deco.forEach(m => m.visible = false); if (Math.random() < .5) G.fx?.dust(b.x, b.h * .3, b.z, Math.max(mw, b.h * .4) * .6, 6, '#b3a794'); if (Math.random() < .2) G.audio?.collapse(b.x, b.z, .6); return; } G.audio?.collapse(b.x, b.z, clamp(b.h / 60, .25, 2));
   if (b.h > 24 && b.h / mw > 1.35) {
     const yc = clamp(py, b.h * .06, b.h * .3) + b.y0; const ax = Math.abs(dx) > Math.abs(dz); if (ax) { dx = Math.sign(dx); dz *= .25; } else { dz = Math.sign(dz); dx *= .25; } const n = hyp(dx, dz); dx /= n; dz /= n;
     const T = { b, pv: new THREE.Vector3(b.x + dx * mw * .32, yc, b.z + dz * mw * .32), axis: new THREE.Vector3(dz, 0, -dx).normalize(), a: 0, av: .03, H: b.h - yc, dx, dz, up: [], lo: [], hitN: 0, t: 0, by, dom: 0 };

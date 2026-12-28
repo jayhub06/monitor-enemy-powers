@@ -33,7 +33,7 @@ export class Kind {
     const ms = this.mesh, L_ = G.L; ms.castShadow = this.sh && (U.uNight.value < .7) && this.rad > L_ * .022; if (this.rf) { if (this.rad > L_ * .05) ms.layers.set(0); else ms.layers.set(1); }
     if (G.L < this.minL || G.L > this.maxL) { this.mesh.count = 0; this.mesh.visible = false; return; } 
     if (this.static) { this.t -= dt; if (!this.dirty && this.t > 0) return; if (this.t > 0 && this.t < .3 && !this.dirty) return; this.t = .5; this.dirty = false; }
-    const f = Math.min(this.far + this.farK * L_, this.rad * (G.q >= 2 ? 210 : G.q ? 150 : 105) + L_ * .7), f2 = f * f, cx = cam.x, cz = cam.z, M = this.mesh.instanceMatrix.array, A = this.aAnim.array, T = this.aTint.array; let n = 0; const E = this.ents, cap = this.cap;
+    const f = Math.min(this.far + this.farK * L_, this.rad * (G.q >= 2 ? 210 : G.q ? 150 : 105) + L_ * .7 * (L_ > 160 ? Math.max(0, 1 - (L_ - 160) / 160) : 1)), f2 = f * f, cx = cam.x, cz = cam.z, M = this.mesh.instanceMatrix.array, A = this.aAnim.array, T = this.aTint.array; let n = 0; const E = this.ents, cap = this.cap;
     for (let i = 0; i < E.length && n < cap; i++) {
       const e = E[i]; if (e.hide) continue; const dx = e.x - cx, dz = e.z - cz; const d2 = dx * dx + dz * dz; if (d2 > f2) continue;
       if (!this.static && d2 > 2500 + 60 * G.L * G.L && !G.inView(e.x, e.y, e.z, this.rad * e.s * 1.5 + 6)) continue;

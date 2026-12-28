@@ -7,6 +7,10 @@ export const XL = [ // [x, halfwidth]
 export const ZL = [[-900, 8], [-780, 7], [-660, 10], [-540, 7], [-420, 7], [-300, 9], [-170, 9], [-50, 6], [60, 6], [170, 13], [290, 6.5], [400, 13], [520, 7], [640, 8], [760, 8]];
 export const XW = [[-1160, 7], [-1275, 6.5], [-1390, 7]].reverse(); // Thonburi side
 export const CANAL = { z0: -492, z1: -468, x1: 900 };
+export const OUT = 5200, WIDE = { x: 21000, z0: -21000, z1: 14000 };
+export const coastZ = x => 7000 + 900 * Math.sin(x / 2600 + .7) + 260 * Math.sin(x / 700);
+// hills, mountains and the Gulf, for anyone tall enough to need them
+export function countryH(x, z) { const d = z - coastZ(x); if (d > 0) return Math.max(-700, -4 - d * .11); const w = smooth(13500, 26000, -x), e = smooth(10500, 24000, x * .75 - z * .75), n = smooth(20000, 34000, -z), k = Math.max(w, e, n) * smooth(-200, -2500, d); if (k < .002) return CURB * .5; const a = fbm(x * .00034 + 40, z * .00034 + 40, 5), b = 1 - Math.abs(2 * fbm(x * .00016 + 9, z * .00016 + 70, 4) - 1); return CURB * .5 + k * (b * b * 1500 + (a - .3) * 700 + 60) * (1 + .6 * smooth(26000, 60000, Math.hypot(x, z))); }
 export const WORLD = { x0: -1440, x1: 850, z0: -950, z1: 810 };
 export const riverE = z => -838 + 22 * Math.sin(z / 230 + .6) + 8 * Math.sin(z / 90);
 export const riverW = z => -1082 + 26 * Math.sin(z / 300 + .2);
@@ -51,6 +55,7 @@ export function parkH(x, z) {
 // Terrain height without buildings. Water beds are below WATER_Y.
 export function terrainH(x, z) {
   if (inPark(x, z)) return parkH(x, z);
+  if (x < -OUT || x > OUT || z < -OUT || z > OUT) return countryH(x, z);
   if (inRiver(x, z)) return onBridge(x, z) ? 0 : -14;
   if (inCanal(x, z)) return onBridge(x, z) ? 0 : -3.6;
   return CURB * .5;

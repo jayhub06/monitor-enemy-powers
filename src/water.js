@@ -39,6 +39,6 @@ export function updateWater(dt, px, pz) {
   const tex = want / N; const nx = Math.round(px / tex) * tex, nz = Math.round(pz / tex) * tex; const oW = sim.W, ox = sim.cx, oz = sim.cz; const old = R.getRenderTarget(); sim.W = want; sim.cx = nx; sim.cz = nz;
   const list = sim.splats.splice(0, MAXS); if (list.length < MAXS) sim.splats.length = 0;
   for (let k = 0; k < steps; k++) { sm.uniforms.t.value = A.texture; sm.uniforms.seed.value = Math.random() * 100; sm.uniforms.rain.value = U.uRain.value; if (k === 0) sm.uniforms.xf.value.set(want / oW, 1, (nx - ox) / oW, (nz - oz) / oW); else sm.uniforms.xf.value.set(1, 1, 0, 0); const n = k === 0 ? list.length : 0; sm.uniforms.ns.value = n; for (let i = 0; i < n; i++) { const [x, z, r, s] = list[i]; sm.uniforms.sp.value[i].set((x - nx) / want + .5, (z - nz) / want + .5, Math.max(r / want, 1.2 / N), s); } R.setRenderTarget(B); R.render(scn, cam);[A, B] = [B, A]; }
-  R.setRenderTarget(old); const u = mesh.material.uniforms; u.tS.value = A.texture; u.uSW.value = want; u.uSC.value.set(nx, nz); u.uGS.value = Math.max(want / 26, 1) * 1; u.uAmp.value = G.L * .11;
-  mesh.scale.setScalar(1); const far = 5200 / 60; u.uGS.value = Math.max(u.uGS.value, 1); mesh.material.uniforms.uGS.value = Math.max(far * .0 + u.uGS.value, 34);
+  R.setRenderTarget(old); const u = mesh.material.uniforms; u.tS.value = A.texture; u.uSW.value = want; u.uSC.value.set(nx, nz); u.uGS.value = Math.max(want / 26, 1) * 1; u.uAmp.value = G.L < 180 ? G.L * .11 : 19.8 * Math.pow(180 / G.L, .4);
+  mesh.scale.setScalar(1); const far = 5200 / 60; u.uGS.value = Math.max(u.uGS.value, 1); mesh.material.uniforms.uGS.value = Math.max(far * .0 + u.uGS.value, 34, Math.min(86, G.L * .22));
 }

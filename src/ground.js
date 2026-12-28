@@ -1,7 +1,7 @@
 import { THREE, lerp, clamp } from './util.js';
 import { XL, ZL, XW, PARK, CANAL, riverE, riverW, WATER_Y, CURB, parkH, lakeSDF, pathSDF, inPark } from './layout.js';
 import { std, U } from './core.js';
-import { G } from './g.js';
+import { G } from './g.js'; import { LAND_GLSL, landU } from './land.js';
 export const refl = { uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 1 } };
 export const segs = []; // road segments {ax,(0:z-dir 1:x-dir) c, hw, a,b}
 export function buildGround() {
@@ -29,8 +29,8 @@ export function buildGround() {
   { const st = 2, x0 = PARK.x0, z0 = PARK.z0, nx = Math.round((PARK.x1 - x0) / st), nz = Math.round((PARK.z1 - z0) / st), b = p.length / 3; const H = (x, z) => parkH(clamp(x, PARK.x0 + .01, PARK.x1 - .01), clamp(z, PARK.z0 + .01, PARK.z1 - .01)); for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = lerp(PARK.x0, PARK.x1, i / nx), z = lerp(PARK.z0, PARK.z1, j / nz); p.push(x, H(x, z), z); const e = .6; const v = new THREE.Vector3(H(x - e, z) - H(x + e, z), 2 * e, H(x, z - e) - H(x, z + e)).normalize(); n.push(v.x, v.y, v.z); loc.push(x, z); half.push(1, 1); ty.push(7); sdf.push(lakeSDF(x, z), pathSDF(x, z)); } for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i; idx.push(a, a + nx + 1, a + nx + 2, a, a + nx + 2, a + 1); } wall(PARK.x0, PARK.z0, PARK.x1, PARK.z0, 0, CURB, 0, -1); wall(PARK.x0, PARK.z1, PARK.x1, PARK.z1, 0, CURB, 0, 1); wall(PARK.x0, PARK.z0, PARK.x0, PARK.z1, 0, CURB, -1, 0); wall(PARK.x1, PARK.z0, PARK.x1, PARK.z1, 0, CURB, 1, 0); }
   const g = new THREE.BufferGeometry(); const at = (nm, a, k) => g.setAttribute(nm, new THREE.Float32BufferAttribute(a, k)); at('position', p, 3); at('normal', n, 3); at('aLoc', loc, 2); at('aHalf', half, 2); at('aTy', ty, 1); at('aSdf', sdf, 2); g.setIndex(idx);
   const mat = std({ roughness: .95 }, {
-    key: 'ground', cut: false, uniforms: refl, vPars: 'attribute vec2 aLoc,aHalf,aSdf; attribute float aTy; varying vec2 vLc,vHf,vSd; varying float vTy; varying vec4 vRP; uniform mat4 uReflM;', vBegin: 'vLc=aLoc; vHf=aHalf; vTy=aTy; vSd=aSdf;', vEnd: 'vRP=uReflM*wp_;',
-    fPars: `varying vec2 vLc,vHf,vSd; varying float vTy; varying vec4 vRP; uniform sampler2D uRefl; uniform float uReflOn; float gWet=0., gPud=0., gRo=.95; vec3 gPool=vec3(0.); vec2 gRip=vec2(0.);
+    key: 'ground', cut: false, uniforms: { ...refl, ...landU }, vPars: 'attribute vec2 aLoc,aHalf,aSdf; attribute float aTy; varying vec2 vLc,vHf,vSd; varying float vTy; varying vec4 vRP; uniform mat4 uReflM;', vBegin: 'vLc=aLoc; vHf=aHalf; vTy=aTy; vSd=aSdf;', vEnd: 'vRP=uReflM*wp_;',
+    fPars: LAND_GLSL + `varying vec2 vLc,vHf,vSd; varying float vTy; varying vec4 vRP; uniform sampler2D uRefl; uniform float uReflOn; float gWet=0., gPud=0., gRo=.95; vec3 gPool=vec3(0.); vec2 gRip=vec2(0.);
       float pathD(vec2 p){ float x=p.x,z=p.y; vec2 a=vec2(abs(x-1.5)-101.,abs(z+2.)-84.); float d=abs(length(max(a,0.))+min(max(a.x,a.y),0.)-40.);
         d=min(d,length(vec2(x-1.5,max(0.,abs(z+142.)-18.)))); d=min(d,length(vec2(x-1.5,max(0.,abs(z-139.)-17.)))); d=min(d,length(vec2(z+2.,max(0.,abs(x+158.)-18.)))); d=min(d,length(vec2(z+2.,max(0.,abs(x-161.)-18.)))); return min(d,length(vec2(z+82.+6.*sin(x*.03),max(0.,abs(x)-138.)))); }
       float ln(float d,float w){ float f=fwidth(d); return 1.-smoothstep(w,w+f*1.2,abs(d)); }
@@ -42,7 +42,7 @@ export function buildGround() {
         if(t<2.){ float wear=.55+.45*n2; float m=0.; float yl=0.; if(hw>8.){ yl=max(ln(a-.18,.07),ln(a+.18,.07)); float lw=(hw-1.)/max(1.,floor((hw-1.)/3.4+.5)); float la=abs(a); float q=la/lw; float k=floor(q+.5); if(k>.5&&k*lw<hw-1.5) m=ln(la-k*lw,.07)*step(.5,fract(s/7.)); } else m=ln(a,.06)*step(.45,fract(s/6.));
           m=max(m,ln(abs(a)-hw+.6,.06)); float z=hl-abs(s); float zb=smoothstep(1.3,1.35,z)*(1.-smoothstep(4.3,4.35,z)); float st=smoothstep(.47,.53,abs(fract(a/1.1)-.5)*2.); m=max(m*step(5.2,z),zb*st); yl*=step(5.2,z); float sl=smoothstep(5.0,5.05,z)*(1.-smoothstep(5.4,5.45,z)); m=max(m,sl*step(0.,a*sign(s)*(t<1.?1.:-1.)));
           b=mix(b,vec3(.62,.62,.58),m*wear*.8); b=mix(b,vec3(.75,.52,.08),yl*wear*.85); gPool+=pool(s,abs(a)-hw+1.6,sign(a)); b*=1.-.25*smoothstep(.8,0.,hw-abs(a)); }
-        if(t==6.){ float gg=smoothstep(.45,.6,texture2D(uNoise,w*.0021).r); b=mix(vec3(.09,.085,.08),vec3(.05,.075,.03),gg)*(.6+n2); gPud*=.3; }
+        if(t==6.){ b=landCol(w,0.,0.).rgb; gPud*=.3; }
       } else if(t<3.5){ vec2 e2=vHf-abs(vLc); float e=min(e2.x,e2.y); if(e<3.6){ vec2 q=w/.42; vec2 id=floor(q); vec2 f=fract(q); float j=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); float fj=smoothstep(.0,.06,j); fj=mix(fj,1.,smoothstep(10.,40.,dist)); vec3 c1=mix(vec3(.34,.32,.29),vec3(.40,.24,.18),step(.5,fract((id.x+id.y)*.5))); c1=mix(c1,vec3(.36,.29,.25),smoothstep(12.,60.,dist)); b=c1*(.55+.5*n1+.3*n3)*(.55+.45*fj); float tac=smoothstep(1.55,1.6,e)*(1.-smoothstep(1.95,2.,e)); b=mix(b,vec3(.52,.40,.08)*(.6+.5*n2),tac*.9); b=mix(b,vec3(.42),1.-smoothstep(.2,.24,e)); if(e2.x<e2.y) gPool+=pool(vLc.y,e+1.2,-sign(vLc.x)); else gPool+=pool(vLc.x,e+1.2,-sign(vLc.y)); }
           else { b=mix(vec3(.17,.16,.15),vec3(.12,.10,.08),n1)*(.6+.8*n2); b*=.75+.25*smoothstep(.02,.08,crk); }
       } else if(t<4.5){ float e=vHf.x-vLc.x; b=mix(vec3(.30,.27,.24),vec3(.36,.31,.26),step(.5,fract((floor(w.x/.9)+floor(w.y/.9))*.5)))*(.6+.5*n1); if(vLc.x<3.) b=vec3(.30)*(.6+.5*n1); gPool+=pool(w.y,e-2.,1.)*.8; }

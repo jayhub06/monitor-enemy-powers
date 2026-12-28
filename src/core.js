@@ -4,7 +4,7 @@ export const U = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
   uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() }, uFogDen: { value: .001 }, uFogH: { value: 90 },
   uGlow: { value: new THREE.Color() }, uGlowH: { value: 14 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uFlash: { value: 0 },
-  uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 },
+  uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 { // noise texture: r fbm, g fine, b voronoi-ish, a mid
   const r = RNG(5), pts = []; for (let i = 0; i < 64; i++) pts.push([r(), r()]);
@@ -16,7 +16,7 @@ export const U = {
 }
 export const GLSL_U = `
 uniform float uTime,uFogDen,uFogH,uGlowH,uNight,uWet,uRain,uFlash,uL,uCut,uCutR,uWind,uBlk;
-uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise;
+uniform vec4 uBL; uniform vec3 uBA,uBB,uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise;
 `;
 export const GLSL_FN = `
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -63,6 +63,7 @@ export function patch(mat, o = {}) {
       .replace('#include <opaque_fragment>', `
         outgoingLight+=diffuseColor.rgb*uGlow*(exp(-max(vWP.y,0.)/uGlowH)*(.75-.25*vWN.y)+.06);
         outgoingLight+=diffuseColor.rgb*uFlash*vec3(.7,.8,1.)*(.5+.5*vWN.y);
+        if(uBL.w>0.){ vec3 ab_=uBB-uBA; vec3 q_=uBA+ab_*clamp(dot(vWP-uBA,ab_)/max(dot(ab_,ab_),1e-3),0.,1.)-vWP; float d2_=dot(q_,q_)/(uBL.w*uBL.w); float nl_=.30+.70*max(dot(q_,vWN)/max(length(q_),1e-3),0.); float ff_=1./(1.+7.*d2_); outgoingLight+=diffuseColor.rgb*uBL.rgb*nl_*ff_*ff_*2.2; }
         ${o.fEnd || ''}
         outgoingLight=applyFog(outgoingLight,vWP,cameraPosition);
         #include <opaque_fragment>`);

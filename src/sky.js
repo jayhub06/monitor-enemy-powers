@@ -11,6 +11,8 @@ const KEYS = [
   { el: 46, az: 130, sun: c(.4, .52, .85, .5), zen: c(.012, .018, .042), hor: c(.105, .07, .10), fog: c(.062, .05, .078), fs: c(0, 0, 0), den: .0013, amb: 1.5, night: 1, cloud: .9, glow: .46, ex: 1.32, cl: c(.12, .085, .11), cd: c(.03, .03, .05) },
   { el: 42, az: 150, sun: c(.5, .66, 1, .95), zen: c(.014, .028, .058), hor: c(.10, .10, .13), fog: c(.055, .062, .088), fs: c(0, 0, 0), den: .00075, amb: 1.6, night: 1, cloud: .68, glow: .46, ex: 1.3, cl: c(.17, .16, .2), cd: c(.03, .035, .06) },
   { el: 9, az: 82, sun: c(1, .6, .38, 4.6), zen: c(.2, .34, .6), hor: c(1.1, .62, .46), fog: c(.72, .5, .44, .62), fs: c(1, .5, .28, .6), den: .0008, amb: 1.6, night: .12, cloud: .35, glow: .06, ex: 1.5, cl: c(1.1, .7, .6), cd: c(.45, .36, .46) },
+  { el: 40, az: 128, sun: c(1, .91, .76, 5.4), zen: c(.075, .22, .60), hor: c(.60, .74, .92, .95), fog: c(.56, .68, .84, .62), fs: c(.55, .42, .26, .35), den: .00058, amb: 1.65, night: 0, cloud: .40, glow: 0, ex: 1.22, cl: c(1.15, 1.1, 1.05), cd: c(.45, .52, .62) }, // a clear morning, for once
+  { el: 27, az: 205, sun: c(1, .88, .70, 6.0), zen: c(.010, .028, .13), hor: c(.36, .58, .98), fog: c(.44, .60, .88, .62), fs: c(.7, .45, .22, .4), den: .00060, amb: 1.6, night: .06, cloud: .22, glow: 0, ex: 1.25, cl: c(1.1, 1.05, 1.0), cd: c(.4, .5, .66) }, // where the air gives up
 ];
 export const sky = { tod: 0, target: 0, sunI: 1 };
 const u = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uCl: { value: new THREE.Color() }, uCd: { value: new THREE.Color() }, uCov: { value: .4 }, uGlowS: { value: new THREE.Color() }, uSunVis: { value: 1 }, uBolt: { value: new THREE.Vector4(0, 0, 0, 0) } };
@@ -55,6 +57,6 @@ export function updateSky(dt, cam) {
   if (U.uRain.value > .5 || G.stage >= 4 && sky.tod > 3.2 && sky.tod < 4.4) { nextBolt -= dt; if (nextBolt < 0) { nextBolt = 5 + Math.random() * 12; lightning(.5 + Math.random() * .6); } }
   U.uBlk.value += ((G.blk || 0) - U.uBlk.value) * Math.min(1, dt * 1.5);
   const L = sky.light; L.position.copy(U.uSunDir.value).multiplyScalar(100); L.updateMatrixWorld();
-  const l = G.L; L.shadow.camera.far = clamp(l * 26, 70, 1500); L.shadow.camera.near = .1; L.shadow.normalBias = clamp(l * .012, .02, .5);
-  U.uFogDen.value = sky.den * (1 + .5 * U.uRain.value) * lerp(1.25, .72, smooth(2, 120, l)); U.uFogH.value = lerp(70, 150, smooth(5, 120, l)); U.uGlowH.value = lerp(9, 42, smooth(3, 120, l));
+  const l = G.L; L.shadow.camera.far = clamp(l * 26, 70, l > 180 ? l * 9 : 1500); L.shadow.camera.near = .1; L.shadow.normalBias = clamp(l * .012, .02, .5);
+  U.uFogDen.value = sky.den * (1 + .5 * U.uRain.value) * lerp(1.25, .72, smooth(2, 120, l)) * Math.pow(Math.min(1, 150 / l), .92); U.uFogH.value = lerp(70, 150, smooth(5, 120, l)) * Math.max(1, l / 260); U.uGlowH.value = lerp(9, 42, smooth(3, 120, l));
 }
