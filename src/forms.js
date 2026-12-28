@@ -10,13 +10,23 @@ export function form(L, own = true, out = F) { let i = 0; while (i < ST.length -
   if (own) { out.sp = out.sp * (.35 + .65 * o('croc')) + (L > 5 ? .16 * o('croc') : 0); out.pl *= .55 + .45 * o('crab') + .16 * o('yak'); out.g += .05 * o('py') + .03 * o('bo') + .04 * o('riv2'); out.ka += .10 * o('py'); out.kt += .12 * o('cock'); out.hd += .05 * o('croc') + .03 * o('riv'); } else { out.sp *= 1.3; out.pl *= .35; }
   return out; }
 export const LAST = 7, SIZE = [0, 3, 9, 26, 88, 190, 245, 300];
-export const FORMS = [, ['ตัวเงินตัวทอง', 'Water Monitor'], ['นักล่าข้างถนน', 'Street Predator'], ['สองขา', 'Biped'], ['ไคจู', 'Kaiju'], ['พญาตัวเงิน', 'Grand Monitor'], ['ผู้ล่าสูงสุด', 'Apex'], ['ปลายห่วงโซ่อาหาร', 'End of the Food Chain']];
-// what has to be inside him before the next moult. n of ids, plus body mass, plus (once) a reactor
-export const PLAN = { 1: { ids: ['cat'], n: 1 }, 2: { ids: ['bo', 'py', 'croc'], n: 3 }, 3: { ids: ['cent', 'crab', 'riv'], n: 3, core: 1 }, 4: { ids: ['cock', 'yak'], n: 2 }, 5: { ids: ['krut', 'naga', 'squid'], n: 2 }, 6: { ids: ['riv2', 'ghid', 'typh'], n: 3 }, 7: { ids: ['nidh', 'apep', 'azat'], n: 3 } };
+// name, then what the new shape can do that the last one could not
+export const FORMS = [, ['ตัวเงินตัวทอง', 'Water Monitor', 'เริ่มจากตรงนี้', 'Where everyone starts'], ['นักล่าข้างถนน', 'Street Predator', 'ใหญ่เท่ารถบรรทุก กัดแรงขึ้น', 'Truck-sized. Everything you own hits harder'], ['สองขา', 'Biped', 'ยืนสองขา พังตึกได้', 'Two legs. Buildings are now optional'], ['มหันตภัย', 'Calamity', 'หางฟาดครั้งที่สามปล่อยคลื่นกระแทกรอบตัว', 'The third tail swing throws a shockwave'], ['พญาตัวเงิน', 'Grand Monitor', 'เสียงคำรามพังตึก', 'Your roar flattens a district'], ['เตาหลอม', 'Furnace', 'ผิวร้อนจัด ใครเข้าใกล้โดนเผา', 'Your hide burns anything that gets close'], ['ปลายห่วงโซ่อาหาร', 'End of the Food Chain', 'พลังทุกอย่างกลับมาเร็วเป็นสองเท่า', 'Every power comes back twice as fast']];
+// what each form is worth: damage out, punishment taken, how long a power needs to come back
+export const LV = { dmg: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4], vit: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4], cd: [1, 1, .96, .92, .88, .82, .74, .5] };
+// who lives at each size
+export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: { ids: ['cent', 'crab', 'riv'], core: 1 }, 4: { ids: ['cock', 'yak'] }, 5: { ids: ['krut', 'naga', 'squid'] }, 6: { ids: ['riv2', 'ghid', 'typh'] }, 7: { ids: ['nidh', 'apep', 'azat'] } };
+// how strong each of them is. Eating one puts all of it on the bar. The last one is worth everybody else put together
+export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 140, yak: 220, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000 };
+// a full bar, in the same units, and how much of it ordinary food is able to fill
+export const STG = {}; for (const s in PLAN) { for (const k of PLAN[s].ids) STG[k] = +s; if (PLAN[s].core) STG.core = +s; }
+// how many forms ahead of somebody he is, as a number to multiply by
+export const edge = (id, st, k = 'dmg') => Math.max(1, LV[k][st] / LV[k][STG[id] || st]);
+export const NEED = [1, 14.5, 100, 380, 450, 764, 2075, 6650], FOOD = [0, .62, .36, .33, .33, .40, .34, .02];
 // organ: Thai, English, what it does
 export const ORG = {
   cat: ['ตับเมือก', 'Slime liver', 'เปลี่ยนสารพิษเป็นการเติบโต', 'Turns poison into growth. This is how it starts'],
-  bo: ['กระเพาะข้างถนน', 'Street stomach', 'หิวช้าลงครึ่งหนึ่ง', 'Hunger runs at half speed'],
+  bo: ['กระเพาะข้างถนน', 'Street stomach', 'อาหารเติมแถบได้มากขึ้น', 'Ordinary food fills the bar faster'],
   py: ['กล้ามเนื้อรัด', 'Constrictor muscle', 'หางแรงขึ้น จังหวะที่ 3 ฟาดลงพื้น', 'Heavier tail. The third swing becomes a slam'],
   croc: ['เกล็ดกระดูก', 'Osteoderms', 'กระสุนเด้งออก กัดแรงขึ้น', 'Bone under the skin. Bullets bounce, bites go deeper'],
   cent: ['ต่อมพิษ', 'Venom gland', 'กัดแล้วพิษทำงานต่อ', 'Your bite keeps working after you let go'],
