@@ -1,0 +1,75 @@
+// The compressed map of Bangkok. 1 unit = 1 metre. x east, z south.
+import { clamp, smooth, lerp, fbm } from './util.js';
+export const WATER_Y = -1.6, CURB = .16;
+export const PARK = { x0: -177, x1: 180, z0: -161, z1: 157 }; // inside edge of surrounding roads
+export const XL = [ // [x, halfwidth]
+  [-770, 8], [-660, 6], [-550, 9], [-430, 6.5], [-310, 7], [-190, 13], [-60, 6], [65, 6.5], [190, 10], [310, 6.5], [430, 6.5], [550, 11], [680, 7], [800, 8]];
+export const ZL = [[-900, 8], [-780, 7], [-660, 10], [-540, 7], [-420, 7], [-300, 9], [-170, 9], [-50, 6], [60, 6], [170, 13], [290, 6.5], [400, 13], [520, 7], [640, 8], [760, 8]];
+export const XW = [[-1160, 7], [-1275, 6.5], [-1390, 7]].reverse(); // Thonburi side
+export const CANAL = { z0: -492, z1: -468, x1: 900 };
+export const WORLD = { x0: -1440, x1: 850, z0: -950, z1: 810 };
+export const riverE = z => -838 + 22 * Math.sin(z / 230 + .6) + 8 * Math.sin(z / 90);
+export const riverW = z => -1082 + 26 * Math.sin(z / 300 + .2);
+export const inRiver = (x, z) => x < riverE(z) && x > riverW(z);
+export const inCanal = (x, z) => z > CANAL.z0 && z < CANAL.z1 && x > riverE(z) - 1 && x < CANAL.x1;
+export const onBridge = (x, z) => { // roads that cross canal or river
+  if (inCanal(x, z)) for (const [rx, hw] of XL) if (Math.abs(x - rx) < hw + 2) return true;
+  if (inRiver(x, z)) { if (Math.abs(z - 400) < 14 || Math.abs(z + 660) < 12) return true; }
+  return false;
+};
+// Lake: union of blobs minus islands. Negative = inside water
+const LB = [[-75, 10, 52, 40], [-15, 35, 62, 34], [60, 20, 46, 50], [95, -35, 34, 40], [-110, 45, 34, 34], [30, 62, 60, 26]];
+const LI = [[-30, 30, 17, 12], [72, 6, 15, 13]];
+export function lakeSDF(x, z) {
+  let d = 1e9;
+  for (const [cx, cz, rx, rz] of LB) { const dx = (x - cx) / rx, dz = (z - cz) / rz; const q = (Math.sqrt(dx * dx + dz * dz) - 1) * Math.min(rx, rz); const k = 14; const h = clamp(.5 + .5 * (d - q) / k); d = lerp(d, q, h) - k * h * (1 - h); }
+  for (const [cx, cz, rx, rz] of LI) { const dx = (x - cx) / rx, dz = (z - cz) / rz; const q = -(Math.sqrt(dx * dx + dz * dz) - 1) * Math.min(rx, rz); d = Math.max(d, q); }
+  return d + Math.sin(x * .13) * 1.2 + Math.sin(z * .17 + 1) * 1.1;
+}
+export const inPark = (x, z) => x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1;
+export const PATH_R = { x: 141, z: 124, w: 3 }; // rounded-rect jogging loop
+export function pathSDF(x, z) { // distance to nearest path centre
+  const ax = Math.abs(x - 1.5) - PATH_R.x + 40, az = Math.abs(z + 2) - PATH_R.z + 40;
+  const loop = Math.abs(Math.hypot(Math.max(ax, 0), Math.max(az, 0)) + Math.min(Math.max(ax, az), 0) - 40);
+  let d = loop;
+  const s1 = Math.hypot(x - 1.5 - 0, Math.max(0, Math.abs(z + 142) - 18)); d = Math.min(d, s1);
+  const s2 = Math.hypot(x - 1.5, Math.max(0, Math.abs(z - 139) - 17)); d = Math.min(d, s2);
+  const s3 = Math.hypot(z + 2, Math.max(0, Math.abs(x + 158) - 18)); d = Math.min(d, s3);
+  const s4 = Math.hypot(z + 2, Math.max(0, Math.abs(x - 161) - 18)); d = Math.min(d, s4);
+  const s5 = Math.hypot(z + 82 + 6 * Math.sin(x * .03), Math.max(0, Math.abs(x) - 138)); d = Math.min(d, s5);
+  return d;
+}
+export function parkH(x, z) {
+  const l = lakeSDF(x, z);
+  const e = Math.min(x - PARK.x0, PARK.x1 - x, z - PARK.z0, PARK.z1 - z);
+  const p = smooth(2.2, 6, pathSDF(x, z));
+  let h = CURB + (fbm(x * .035 + 9, z * .035 + 4, 3) - .42) * 2.4 * smooth(4, 22, e) * smooth(3, 18, l) * p;
+  if (h < CURB) h = lerp(CURB, h, .3);
+  if (l < 7) h = lerp(h, WATER_Y - 2.6 + Math.max(0, l + 20) * .02, smooth(7, -9, l) );
+  return h;
+}
+// Terrain height without buildings. Water beds are below WATER_Y.
+export function terrainH(x, z) {
+  if (inPark(x, z)) return parkH(x, z);
+  if (inRiver(x, z)) return onBridge(x, z) ? 0 : -14;
+  if (inCanal(x, z)) return onBridge(x, z) ? 0 : -3.6;
+  return CURB * .5;
+}
+export function isWater(x, z) { return terrainH(x, z) < WATER_Y - .02; }
+export function onRoad(x, z, pad = 0) {
+  if (inPark(x, z)) return false;
+  const L = x > -900 ? XL : XW;
+  for (const [c, h] of L) if (Math.abs(x - c) < h + pad) return true;
+  for (const [c, h] of ZL) if (Math.abs(z - c) < h + pad) return true;
+  return false;
+}
+export function district(x, z) {
+  if (x < -1080) return 'thonburi';
+  if (x < -540 && z > -420 && z < 60) return 'yaowarat';
+  if (x < -180 && z > 160 && z < 540) return 'silom';
+  if (z < -540 && x > -440 && x < 200) return 'pratunam';
+  if (x > 180 && z > -300 && z < 300) return 'wireless';
+  if (z < -160 && z > -420 && x > -320 && x < 320) return 'siam';
+  if (x < -540 && z >= 60) return 'bangrak';
+  return 'city';
+}
