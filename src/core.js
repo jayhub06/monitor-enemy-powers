@@ -4,7 +4,7 @@ export const U = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
   uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() }, uFogDen: { value: .001 }, uFogH: { value: 90 },
   uGlow: { value: new THREE.Color() }, uGlowH: { value: 14 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uFlash: { value: 0 },
-  uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uScar: { value: null }, uScarF: { value: null }, uUW: { value: 0 }, uUWD: { value: .01 }, uUWS: { value: 600 }, uUWT: { value: new THREE.Color(.05, .42, .50) }, uUWB: { value: new THREE.Color(.006, .05, .10) }, uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 { // noise texture: r fbm, g fine, b voronoi-ish, a mid
   const r = RNG(5), pts = []; for (let i = 0; i < 64; i++) pts.push([r(), r()]);
@@ -16,23 +16,29 @@ export const U = {
 }
 export const GLSL_U = `
 uniform float uTime,uFogDen,uFogH,uGlowH,uNight,uWet,uRain,uFlash,uL,uCut,uCutR,uWind,uBlk;
-uniform vec4 uBL; uniform vec3 uBA,uBB,uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise;
+uniform vec4 uBL; uniform vec3 uBA,uBB,uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise,uScar,uScarF; uniform float uUW,uUWD,uUWS; uniform vec3 uUWT,uUWB;
 `;
 export const GLSL_FN = `
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+vec3 uwCol(vec3 v, vec3 cam){ float dp=exp(-max(-1.6-cam.y,0.)/uUWS); float u=clamp(v.y*.5+.5,0.,1.); vec3 c=mix(uUWB,uUWT,pow(u,1.6))*mix(.10,1.,dp)+uUWT*pow(max(v.y,0.),2.)*.7*dp; return c*(1.-uNight*.72)*(1.+.6*pow(max(dot(v,uSunDir),0.),4.)*dp)+uFlash*.05; }
+float caus(vec2 p,float s){ vec2 q=p/s; vec2 w=(texture2D(uNoise,q*.7+uTime*.006).ra-.5)*.16; float a=texture2D(uNoise,q*.8+w+vec2(uTime*.013,uTime*.008)).b,b=texture2D(uNoise,mat2(.8,.6,-.6,.8)*q*1.13-w-vec2(uTime*.011,-uTime*.009)).b; float x=1.-smoothstep(0.,.5,a),y=1.-smoothstep(0.,.5,b); return x*y*1.5+.18*(x+y)*(x+y)*.5; }
 vec3 applyFog(vec3 c, vec3 wp, vec3 cam){
   vec3 v=wp-cam; float d=length(v); v/=max(d,1e-4);
+  if(uUW>.5){ float dep=max(-1.6-wp.y,0.); float li=exp(-dep/(uUWS*1.1)); c*=mix(vec3(.12,.30,.42),vec3(.72,1.,1.02),li); c*=1.+caus(wp.xz+wp.y*.6,clamp(uL*2.2,5.,900.))*1.5*li*li*(1.-uNight*.8); return mix(c,uwCol(v,cam),1.-exp(-pow(d*uUWD,1.35))); }
   float a=v.y/uFogH; float k=abs(a)<1e-5? d : (1.-exp(-d*a))/a;
   float f=1.-exp(-uFogDen*k*exp(-max(cam.y,0.)/uFogH));
   float s=pow(max(dot(v,uSunDir),0.),6.);
   vec3 fc=uFogCol+uFogSun*s; fc+=uFlash*vec3(.35,.4,.55);
   return mix(c,fc,clamp(f,0.,1.));
 }
+vec4 scarAt(vec2 w){ vec2 u=(w-vec2(-295.,-70.))/2800.+.5; vec4 a=vec4(0.); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) a=texture2D(uScar,u); vec2 f=(w-vec2(0.,-3500.))/42000.+.5; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.) a=max(a,texture2D(uScarF,f)); return a; }
 float bayer(vec2 p){p=mod(floor(p),4.);float a=mod(p.x+p.y*2.,4.);return fract((a*4.+mod(p.y*2.+p.x*3.,4.))/16.+.03);}
 `;
 THREE.ShaderChunk.fog_vertex = ''; THREE.ShaderChunk.fog_pars_vertex = ''; THREE.ShaderChunk.fog_pars_fragment = ''; THREE.ShaderChunk.fog_fragment = '';
+const SCAR_C = `vec4 sc_=scarAt(vWP.xz); float sf_=uL>180.?.2:1.; float sn_=texture2D(uNoise,vWP.xz*.021*sf_).r; float sh_=exp(-max(vWP.y-3.,0.)/(8.+uL*.4)); float ch_=smoothstep(.20,.60,sc_.r*(.62+.76*sn_))*sh_; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.024,.021,.019)*(.45+1.3*sn_),ch_*.95); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.03,.03),sc_.a*.5*sh_);`;
+const SCAR_E = `if(sc_.g>.004){ vec2 hw_=vWP.xz*sf_; float wa_=texture2D(uNoise,hw_*.011).g; float hc_=texture2D(uNoise,hw_*.034+wa_*.35).b; float ht_=min(sc_.g*sh_*(.16+1.15*smoothstep(.04+.24*sc_.g*sc_.g,.0,hc_)*smoothstep(.30,.62,sn_*.6+sc_.g*.5)+.55*sc_.g*sn_),1.4); totalEmissiveRadiance+=vec3(1.,.20+.42*ht_,.03+.30*ht_*ht_)*ht_*ht_*2.6; }`;
 let pid = 0;
 // opts: vPars,vBegin(after begin_vertex),vNormal,fPars,fColor(after color_fragment),fRough,fNormal,fEmis,fEnd(before opaque),cut
 export function patch(mat, o = {}) {
@@ -55,11 +61,11 @@ export function patch(mat, o = {}) {
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (o.cut === false ? '' : `
         if(uCut>.5){ vec3 ab=uPl-cameraPosition; float t=dot(vWP-cameraPosition,ab)/dot(ab,ab);
           if(t<.93){ float dd=length(vWP-(cameraPosition+ab*clamp(t,0.,1.)))/uCutR; float th=smoothstep(.55,1.1,dd); if(th<.99&&bayer(gl_FragCoord.xy)>=th) discard; } }`))
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.fColor || ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.fColor || '') + (o.scar ? SCAR_C : ''))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{float w_=uWet*(.35+.65*clamp(vWN.y,0.,1.)); roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.32),w_); diffuseColor.rgb*=1.-.28*w_;}\n' + (o.fRough || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (o.fMetal || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.fNormal || ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (o.fEmis || ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (o.fEmis || '') + (o.scar ? SCAR_E : ''))
       .replace('#include <opaque_fragment>', `
         outgoingLight+=diffuseColor.rgb*uGlow*(exp(-max(vWP.y,0.)/uGlowH)*(.75-.25*vWN.y)+.06);
         outgoingLight+=diffuseColor.rgb*uFlash*vec3(.7,.8,1.)*(.5+.5*vWN.y);

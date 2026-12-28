@@ -7,16 +7,18 @@ export const XL = [ // [x, halfwidth]
 export const ZL = [[-900, 8], [-780, 7], [-660, 10], [-540, 7], [-420, 7], [-300, 9], [-170, 9], [-50, 6], [60, 6], [170, 13], [290, 6.5], [400, 13], [520, 7], [640, 8], [760, 8]];
 export const XW = [[-1160, 7], [-1275, 6.5], [-1390, 7]].reverse(); // Thonburi side
 export const CANAL = { z0: -492, z1: -468, x1: 900 };
-export const OUT = 5200, WIDE = { x: 21000, z0: -21000, z1: 14000 };
+export const OUT = 5200, WIDE = { x: 21000, z0: -21000, z1: 17500 };
 export const coastZ = x => 7000 + 900 * Math.sin(x / 2600 + .7) + 260 * Math.sin(x / 700);
+// The Gulf of Thailand, deepened for the lead actor. The seabed shader in sea.js carries the same sums: change both or neither.
+export function seaH(x, z) { const d = z - coastZ(x); if (d < 0) return Math.min(3, -4 - d * .12); const e = Math.max(0, d - 2400), k = smooth(150, 1800, d); let h = -4 - .112 * d - .40 * e * smooth(0, 1500, e) + k * (24 * Math.sin(x / 310 + 1.3 * Math.sin(z / 420)) * Math.sin(z / 270 + .8 * Math.sin(x / 510)) + 70 * Math.sin(x / 1300 + z / 1900) * Math.sin(z / 1100 - x / 2300) + smooth(1600, 4200, d) * 150 * Math.abs(Math.sin(x / 1700 + .5 * Math.sin(z / 900)))); return Math.max(-2700, Math.min(h, -4 - d * .03)); }
 // hills, mountains and the Gulf, for anyone tall enough to need them
-export function countryH(x, z) { const d = z - coastZ(x); if (d > 0) return Math.max(-700, -4 - d * .11); const w = smooth(13500, 26000, -x), e = smooth(10500, 24000, x * .75 - z * .75), n = smooth(20000, 34000, -z), k = Math.max(w, e, n) * smooth(-200, -2500, d); if (k < .002) return CURB * .5; const a = fbm(x * .00034 + 40, z * .00034 + 40, 5), b = 1 - Math.abs(2 * fbm(x * .00016 + 9, z * .00016 + 70, 4) - 1); return CURB * .5 + k * (b * b * 1500 + (a - .3) * 700 + 60) * (1 + .6 * smooth(26000, 60000, Math.hypot(x, z))); }
+export function countryH(x, z) { const d = z - coastZ(x); if (d > 0) return seaH(x, z); const w = smooth(13500, 26000, -x), e = smooth(10500, 24000, x * .75 - z * .75), n = smooth(20000, 34000, -z), k = Math.max(w, e, n) * smooth(-200, -2500, d); if (k < .002) return CURB * .5; const a = fbm(x * .00034 + 40, z * .00034 + 40, 5), b = 1 - Math.abs(2 * fbm(x * .00016 + 9, z * .00016 + 70, 4) - 1); return CURB * .5 + k * (b * b * 1500 + (a - .3) * 700 + 60) * (1 + .6 * smooth(26000, 60000, Math.hypot(x, z))); }
 export const WORLD = { x0: -1440, x1: 850, z0: -950, z1: 810 };
 export const riverE = z => -838 + 22 * Math.sin(z / 230 + .6) + 8 * Math.sin(z / 90);
 export const riverW = z => -1082 + 26 * Math.sin(z / 300 + .2);
 export const inRiver = (x, z) => x < riverE(z) && x > riverW(z);
 export const inCanal = (x, z) => z > CANAL.z0 && z < CANAL.z1 && x > riverE(z) - 1 && x < CANAL.x1;
-export const onBridge = (x, z) => { // roads that cross canal or river
+export const onBridge = (x, z) => { if (z > OUT || z < -OUT || x > OUT || x < -OUT) return false; // roads that cross canal or river
   if (inCanal(x, z)) for (const [rx, hw] of XL) if (Math.abs(x - rx) < hw + 2) return true;
   if (inRiver(x, z)) { if (Math.abs(z - 400) < 14 || Math.abs(z + 660) < 12) return true; }
   return false;

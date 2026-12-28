@@ -145,7 +145,7 @@ export function rayCity(o, d, max) { // vs collider boxes, coarse
 }
 // ---------- destruction ----------
 let sLo = 1e9, sHi = -1; const touchSty = i => { sLo = Math.min(sLo, i); sHi = Math.max(sHi, i); }; let mDirty = false, mLo = 1e9, mHi = -1;
-function setSty(b) { for (const p of b.parts) { stat.aSty.setXYZW(p.i, p.sty, p.seed, b.dmg, b.pw); touchSty(p.i); } }
+function setSty(b) { for (const p of b.parts) { stat.aSty.setXYZW(p.i, p.sty, p.seed, b.dmg, b.burn ? -b.burn : b.pw); touchSty(p.i); } }
 export function setPower(b, v) { if (b.pw === v) return; b.pw = v; setSty(b); for (const e of b.decor) { if (e.kind === K.sign) { e.em = v; K.sign.dirty = true; } } }
 export function blackout(x, z, r) { let n = 0; for (const b of city.blds) if (b.alive && b.pw && !b.temple && hyp(b.x - x, b.z - z) < r) { setPower(b, 0); n++; } return n; }
 export function hitBuilding(b, dmg, px, py, pz, dx = 0, dz = 0, by = 'liz') { if (b === G.guide && by !== 'boss') dmg *= .02;
@@ -157,6 +157,10 @@ export function hitBuilding(b, dmg, px, py, pz, dx = 0, dz = 0, by = 'liz') { if
   G.fx?.dust(px, py, pz, s * 2.2, 5 + n, '#a89c8c'); G.fx?.glass(px, py, pz, s * 1.5, 14); G.audio?.crack(px, pz, clamp(s / 3, .2, 1.2));
   if (first) emit('bldgHit', b); if (b.hp <= 0) collapse(b, px, py, pz, dx, dz, by);
 }
+// set it alight: burns for a while, then stands there black for the rest of the game
+const fires = []; let fT = 0;
+export function ignite(b, k = 1) { if (!b.alive || b.temple) return; if (!b.burn) { fires.push(b); for (const e of b.decor) if (e.kind === K.sign) { e.em = 0; K.sign.dirty = true; } } b.fireT = Math.max(b.fireT || 0, 55 + Math.random() * 50); b.burn = Math.max(b.burn || 0, clamp(k, .5, 1)); b.pw = 0; setSty(b); }
+function updFires(dt) { if (!fires.length || (fT -= dt) > 0) return; fT = .11; const c = G.camera.position; let bud = 7; for (let i = fires.length - 1; i >= 0; i--) { const b = fires[i]; b.fireT -= .11; if (!b.alive) { fires.splice(i, 1); continue; } if (b.fireT <= 0) { b.burn = .38; setSty(b); fires.splice(i, 1); continue; } } for (let n = 0; n < Math.min(14, fires.length) && bud > 0; n++) { const b = fires[Math.random() * fires.length | 0]; if (!b) continue; const d = hyp(b.x - c.x, b.z - c.z); if (d > 900 + G.L * 8) continue; bud--; const s = clamp(Math.min(b.w, b.d) * .32, 2, 14), sd = Math.random() * 4 | 0, u = (Math.random() - .5); const x = b.x + (sd < 2 ? (sd ? .52 : -.52) : u) * b.w, z = b.z + (sd < 2 ? u : (sd > 2 ? .52 : -.52)) * b.d, top = Math.random() < .5, y = top ? b.h : b.h * (.15 + Math.random() * .8); G.fx.p({ ty: 0, x: top ? b.x + u * b.w * .7 : x, y, z: top ? b.z + (Math.random() - .5) * b.d * .7 : z, vx: 1.5, vy: 5 + s * .5, vz: .8, s: s * .5, g: s * .34, t: 0, l: 3 + Math.random() * 2, r: .09, gg: .085, b: .08, a: .72, dr: .25, gv: -.6, rot: Math.random() * 6, vr: .3, hot: 1.25, cl: 1.5, e: 1.2 }); } }
 const slot = []; // dynamic pieces list
 function piece(P, dim, off, x, y, z) { return { dim, off, full: [P.w, P.h, P.d], sty: [P.sty, P.seed, 0, 0], tint: P.tint, p: new THREE.Vector3(x, y, z), q: new THREE.Quaternion() }; }
 export function spawnChunk(P, dim, x, y, z, vx, vy, vz, off) {
@@ -166,7 +170,7 @@ export function spawnChunk(P, dim, x, y, z, vx, vy, vz, off) {
 export function collapse(b, px, py, pz, dx, dz, by) {
   if (!b.alive) return; b.alive = false; b.dmg = 1; for (const c of b.cols) city.grid.del(c, c.x0, c.z0, c.x1, c.z1);
   m4.makeScale(0, 0, 0); for (const p of b.parts) { stat.setMatrixAt(p.i, m4); mLo = Math.min(mLo, p.i); mHi = Math.max(mHi, p.i); mDirty = true; }
-  const busy = G.L > 165 && city.tips.length + city.pans.length > 9; let nd = busy ? 99 : 0; for (const e of b.decor) { e.kind.remove(e); if (nd++ < 14 && e.kind !== K.awn) G.toss?.(e, (Math.random() - .5) * 8, 4 + Math.random() * 6, (Math.random() - .5) * 8); }
+  const busy = city.tips.length + city.pans.length > (G.L > 165 ? 9 : 13); let nd = busy ? 99 : 0; for (const e of b.decor) { e.kind.remove(e); if (nd++ < 14 && e.kind !== K.awn) G.toss?.(e, (Math.random() - .5) * 8, 4 + Math.random() * 6, (Math.random() - .5) * 8); }
   const l = hyp(dx, dz) || 1; dx /= l; dz /= l; if (!isFinite(dx) || (dx === 0 && dz === 0)) { const a = Math.random() * TAU; dx = Math.cos(a); dz = Math.sin(a); }
   const mw = Math.min(b.w, b.d); emit('collapse', { b, by }); if (busy) { rubble(b); b.deco.forEach(m => m.visible = false); if (Math.random() < .5) G.fx?.dust(b.x, b.h * .3, b.z, Math.max(mw, b.h * .4) * .6, 6, '#b3a794'); if (Math.random() < .2) G.audio?.collapse(b.x, b.z, .6); return; } G.audio?.collapse(b.x, b.z, clamp(b.h / 60, .25, 2));
   if (b.h > 24 && b.h / mw > 1.35) {
@@ -190,6 +194,7 @@ function shatter(T) {
   G.shake?.(T.H * .03, T.b.x, T.b.z); G.audio?.boom(T.b.x, T.b.z, clamp(T.H / 80, .4, 2)); T.deco.forEach(d => d.m.visible = false);
 }
 export function updateCity(dt) {
+  updFires(dt);
   let n = 0; const put = (p, sc = 1) => { if (n >= DCAP) return; m4.compose(v0.set(0, -p.dim[1] / 2, 0).applyQuaternion(p.q).add(p.p), p.q, s0.set(p.dim[0] * sc, p.dim[1] * sc, p.dim[2] * sc)); dyn.setMatrixAt(n, m4); dyn.aDim.setXYZ(n, ...p.dim); dyn.aOff.setXYZ(n, ...p.off); dyn.aFull.setXYZ(n, ...p.full); dyn.aSty.setXYZW(n, ...p.sty); dyn.instanceColor.setXYZ(n, ...p.tint); n++; };
   for (let i = city.tips.length - 1; i >= 0; i--) {
     const T = city.tips[i]; T.t += dt;

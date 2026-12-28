@@ -20,7 +20,7 @@ vec3 room(vec2 q, vec3 dim, vec3 rd, float seed, vec3 lc){ // q in metres within
   return c*lc*lamp;
 }`;
 const fColor = `{
-  float sty=floor(vSty.x+.5), seed=vSty.y, dmg=vSty.z, pw=vSty.w; vec3 n=vN0,p=vL; vec3 tint=diffuseColor.rgb; vec3 base=tint;
+  float sty=floor(vSty.x+.5), seed=vSty.y, dmg=vSty.z, pw=max(vSty.w,0.), burn=max(-vSty.w,0.); vec3 n=vN0,p=vL; vec3 tint=diffuseColor.rgb; vec3 base=tint;
   float gn=texture2D(uNoise,(p.xz+p.y)*vec2(.021,.027)+seed).r, fn=texture2D(uNoise,vec2(p.x+p.z,p.y)*.19).g;
   bool sx=abs(n.x)>.5; bool top=n.y>.5; 
   bool ext= top? abs(p.y-vFull.y)<.06 : (sx? abs(abs(p.x)-vFull.x*.5)<.06 : abs(abs(p.z)-vFull.z*.5)<.06); if(n.y<-.5) ext=false;
@@ -85,6 +85,8 @@ const fColor = `{
     base*=1.+.25*smoothstep(H-.9,H-.85,v)*(glass>.5?2.:1.);
     if(glass>.5 && sty==5.) { fcE+=vec3(.9,.95,1.)*step(.995,h21(id+3.))*pw*uNight*.8; }
   }
+  if(burn>.01){ vec2 q= abs(n.y)>.5? p.xz : vec2(u,v); float b1=texture2D(uNoise,q*vec2(.045,.018)+seed).r, b2=texture2D(uNoise,q*.12+seed*3.).a; float up=smoothstep(.75,.25,b1+(b2-.5)*.5-burn*.35); base*=mix(1.,.13,up*min(1.,burn*1.6)); fcM*=1.-up; fcR=mix(fcR,.95,up);
+    if(burn>.42&&abs(n.y)<.5){ vec2 c1=vec2(u/3.2,v/3.4); vec2 id=floor(c1), f=fract(c1); float cl=texture2D(uNoise,id*vec2(.031,.023)+seed*2.).r; float on=step(h21(id+seed*17.),(burn-.36)*1.3*smoothstep(.36,.60,cl+(burn-.6)*.25)); float fl=texture2D(uNoise,vec2(u*.10+seed,v*.05-uTime*.55)).a; float w2=smoothstep(.12,.3,f.x)*smoothstep(.9,.72,f.x)*smoothstep(.1,.3,f.y)*smoothstep(1.,.75,f.y); float k2=on*w2*(.35+1.5*smoothstep(.35,.7,fl)); fcE=mix(fcE,vec3(2.6,.72*fl+.25,.08)*k2,min(1.,on*w2*1.3)); fcE+=vec3(.9,.22,.03)*on*(1.-w2)*.10*fl; } }
   if(dmg>.01){ vec2 q= abs(n.y)>.5? p.xz : vec2(u,v); float s=clamp(28./max(vFull.y,12.),.12,1.)*.055; float c=texture2D(uNoise,q*s+seed).b; float c2=texture2D(uNoise,q*s*3.1+seed*2.).b; float cw=dmg*.22;
     float cr=1.-smoothstep(cw*.3,cw*.3+.05,c); cr=max(cr,(1.-smoothstep(cw*.25,cw*.25+.06,c2))*smoothstep(.3,.9,dmg)); base*=1.-.88*cr; fcE*=1.-cr; fcR=mix(fcR,.95,cr); fcM*=1.-cr;
     base=mix(base,vec3(.16,.14,.12)*(.4+gn),smoothstep(.35,1.1,dmg*gn*2.)*.7); }
@@ -92,7 +94,7 @@ const fColor = `{
 }`;
 export function facadeMaterial() {
   return std({ vertexColors: false }, {
-    key: 'facade', vPars, fPars, fColor,
+    key: 'facade', scar: 1, vPars, fPars, fColor,
     vBegin: `vL=position*aDim+aOff; vN0=normal; vFull=aFull; vSty=aSty;
       { mat3 r3=mat3(normalize(instanceMatrix[0].xyz),normalize(instanceMatrix[1].xyz),normalize(instanceMatrix[2].xyz)); vec3 w0=(instanceMatrix*vec4(position,1.)).xyz; vVL=transpose(r3)*(cameraPosition-w0); }`,
     fRough: 'roughnessFactor=min(roughnessFactor,fcR);', fMetal: 'metalnessFactor=fcM;', fEmis: 'totalEmissiveRadiance+=fcE*1.9*(1.-uBlk*step(.16,h11(vSty.y*77.))*.93);',
