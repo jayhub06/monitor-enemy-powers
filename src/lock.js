@@ -2,7 +2,7 @@
 import { THREE, clamp, angDiff, hyp } from './util.js'; import { city } from './city.js'; import { W } from './world.js'; import { country } from './country.js'; import { WATER_Y } from './layout.js'; import { G, emit } from './g.js';
 const v = new THREE.Vector3(), d = new THREE.Vector3(), c0 = new THREE.Vector3(); let cur = null, auto = false, seen = [], el = 0; const NAME = { pixel: 'MahaNakhon-ish', dome: 'Sky Dome', baiyoke: 'Baiyoke-ish', elephant: 'ตึกช้าง Elephant Building', robot: 'ตึกหุ่นยนต์ Robot Building', mall: 'Riverside Mall' };
 const UN = { heli: 'เฮลิคอปเตอร์ Helicopter', tank: 'รถถัง Tank', tankR: 'รถถัง Tank', jet: 'เครื่องบินขับไล่ Jet', police: 'รถตำรวจ Police', catcher: 'รถเทศกิจ City truck' };
-export const range = () => G.L * [0, 0, 0, 7.5, 11.5, 12.5, 12.5][G.stage];
+export const range = () => G.L * [0, 0, 0, 7.5, 11.5, 12.5, 12.5][Math.min(6, G.stage)];
 function list() {
   const l = G.liz, L = l.L, R = range(), out = []; const add = (ref, type, w, pos, alive, name, hp) => { pos(v); const q = v.distanceTo(l.pos); if (q > R * (type === 'boss' ? 2 : 1) || q < L * .3 && type !== 'boss') return; out.push({ ref, type, w, pos, alive, name, hp }); };
   const b = G.boss; if (b && !b.finished) add(b, 'boss', .22, p => b.aim ? b.aim(p) : p.set(b.x, b.y + 66, b.z), () => !b.finished && G.boss === b, () => b.name || 'ยักษ์วัดแจ้ง The Guardian', () => b.shield ? 1 : b.hp / (b.max || 100));
