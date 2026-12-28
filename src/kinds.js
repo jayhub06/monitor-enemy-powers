@@ -31,7 +31,7 @@ export class Kind {
   place(e) { if (e.q) qq.copy(e.q); else { qq.setFromAxisAngle(Y, e.yaw); } const s = e.s; ss.set(e.sx ?? s, e.sy ?? s, e.sz ?? s); m4.compose(pp.set(e.x, e.y, e.z), qq, ss); e.m.set(m4.elements); if (this.static) this.dirty = true; }
   remove(e) { const i = this.ents.indexOf(e); if (i >= 0) { this.ents[i] = this.ents[this.ents.length - 1]; this.ents.pop(); } e.dead = true; this.dirty = true; }
   update(dt, cam) {
-    const ms = this.mesh, L_ = G.L; ms.castShadow = this.sh && (U.uNight.value < .7) && this.rad > L_ * .022; if (this.rf) { if (this.rad > L_ * .05) ms.layers.set(0); else ms.layers.set(1); }
+    const ms = this.mesh, L_ = G.L; ms.castShadow = this.sh && (U.uNight.value < .7) && this.rad > L_ * (G.q >= 2 ? .022 : .085); if (this.rf) { if (this.rad > L_ * .05) ms.layers.set(0); else ms.layers.set(1); }
     if (G.L < this.minL || G.L > this.maxL) { this.mesh.count = 0; this.mesh.visible = false; if (this.m2) this.m2.visible = false; return; } 
     if (this.static) { this.t -= dt; if (!this.dirty && this.t > 0) return; if (this.t > 0 && this.t < .3 && !this.dirty) return; this.t = .5; this.dirty = false; }
     const f = Math.min(this.far + this.farK * L_, this.rad * (G.q >= 2 ? 210 : G.q ? 150 : 105) + L_ * .7 * (L_ > 160 ? Math.max(0, 1 - (L_ - 160) / 160) : 1)), f2 = f * f, cx = cam.x, cz = cam.z, M = this.mesh.instanceMatrix.array, A = this.aAnim.array, T = this.aTint.array; let n = 0, nl = 0; const E = this.ents, cap = this.cap, lo = this.m2, ld = lo ? (this.rad * this.lodK * (G.q >= 2 ? 1.5 : G.q ? 1 : .55) + 2) ** 2 : 1e30, lM = lo?.instanceMatrix.array, lA = this.lA?.array, lT = this.lT?.array;
