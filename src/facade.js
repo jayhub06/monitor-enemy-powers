@@ -1,6 +1,6 @@
 // One material that draws every building in the city: procedural facades with interior-mapped rooms, cracks and blackouts.
 import { THREE } from './util.js';
-import { std, U, GLSL_U, GLSL_FN } from './core.js';
+import { std, U, GLSL_U, GLSL_FN, GLSL_BD } from './core.js';
 export const STY = { SHOP: 0, CONDO: 1, GLASS: 2, OFFICE: 3, HOTEL: 4, PIXEL: 5, HOUSE: 6, PLAIN: 7, MALL: 8 };
 const vPars = `
 attribute vec3 aDim,aOff,aFull; attribute vec4 aSty;
@@ -103,7 +103,7 @@ export function facadeMaterial() {
 // depth-only copy drawn first, so each pixel pays for one facade instead of every tower behind it
 export function depthTwin(m) {
   const mat = new THREE.ShaderMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, uniforms: U,
-    vertexShader: 'varying vec3 vWP; void main(){ vec4 wp_=vec4(position,1.); wp_=instanceMatrix*wp_; wp_=modelMatrix*wp_; vWP=wp_.xyz; vec4 mvPosition=viewMatrix*wp_; gl_Position=projectionMatrix*mvPosition; }',
+    vertexShader: GLSL_U + GLSL_BD + 'varying vec3 vWP; void main(){ vec4 wp_=vec4(position,1.); wp_=instanceMatrix*wp_; wp_=modelMatrix*wp_; vec4 wb_=wp_; float bs_; wb_.xyz=bend(wp_.xyz,bs_); vWP=wb_.xyz; vec4 mvPosition=viewMatrix*wb_; gl_Position=projectionMatrix*mvPosition; }',
     fragmentShader: GLSL_U + GLSL_FN + 'varying vec3 vWP; void main(){ if(uCut>.5){ vec3 ab=uPl-cameraPosition; float t=dot(vWP-cameraPosition,ab)/dot(ab,ab); if(t<.93){ float dd=length(vWP-(cameraPosition+ab*clamp(t,0.,1.)))/uCutR; float th=smoothstep(.55,1.1,dd); if(th<.99&&bayer(gl_FragCoord.xy)>=th) discard; } } gl_FragColor=vec4(0.); }' });
   const z = new THREE.InstancedMesh(m.geometry, mat, 1); z.instanceMatrix = m.instanceMatrix; z.count = m.count; z.frustumCulled = false; z.renderOrder = -10; z.name = 'bldZ'; return z;
 }

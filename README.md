@@ -2,7 +2,9 @@
 
 **MONITOR** is a 3D browser game. You are a water monitor lizard in Bangkok. Something is poisoning the food chain, and you are the one who eats the food chain: hunt mutated animals, eat them, take the power of every one you eat, fill the evolution bar, and reach 300 metres. Then a portal opens over Bangkok, and it goes to the Moon, Mars, Jupiter and the Sun.
 
-You hold four skills. Every monster you eat forges a new set of four out of two parents only: the set you had and the thing you just ate. Each new set hits harder than the last. Every evolution is a different body, not a recoloured one. Eat creatures from mythology and he becomes a new creature of his own, mixed from everything he has eaten, and their elements run through the breath and the skills. The blast is nuclear while he is still an animal. Once he is mythic it explodes as whatever he has become.
+You hold four skills. Every monster you eat forges a new set of four out of two parents only: the set you had and the thing you just ate. Each new set hits harder than the last. Every evolution is a different body, not a recoloured one. Eat creatures from mythology and he becomes a new creature of his own, mixed from everything he has eaten, and their elements run through the breath and the skills. The blast is nuclear while he is still an animal. Once he is mythic it explodes as whatever he has become: a hurricane, a gravity well, twelve magma serpents, the absence of light, the end of space-time, or reality folding shut.
+
+Nothing good is ever lost. For every part of him only the best trait he ever ate is awake and the inferior ones sleep, and the best ancestor at each job joins his skills and his blast by itself. Press T to see the bloodline.
 
 It is built with Three.js. Every model, texture and sound is generated in code, and the build is a single HTML file that works offline.
 
@@ -42,11 +44,11 @@ Phones and tablets get on-screen buttons.
 
 ## Folders
 
-- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the power each monster gives, `moves.js` and `fusion.js` how a new set of four is made, `blasts.js` what the blast turns into, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `yak.js` the temple giant, `wrath.js` what each god does to you, `gods.js` what you can do once you have eaten one, `godfx.js` the water, circles and holes they share, `wounds.js` and `wreck.js` what the breath does to a body and to a city, `mythic.js` the mythic form, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipes and how eaten monsters mix into them, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
+- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the power each monster gives, `moves.js` and `fusion.js` how a new set of four is made, `genes.js` which traits are kept and which sleep, `blasts.js` and `doom.js` what the blast turns into, `cata.js` the serpents, storms, beams, black holes and folding ground they are made of, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `yak.js` the temple giant, `wrath.js` what each god does to you, `gods.js` and `stars.js` what you can do once you have eaten one on Earth or off it, `godfx.js` the water, circles and holes they share, `wounds.js` and `wreck.js` what the breath does to a body and to a city, `mythic.js` the mythic form, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipes and how eaten monsters mix into them, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
 - `docs/` the published build that GitHub Pages serves. Update it with `npm run release`.
 - `test/` browser test scripts. They need Playwright, which is not in `package.json`. `bot.js` plays the game by itself.
 
-Versions 1 to 10 are separate commits.
+Versions 1 to 11 are separate commits.
 
 ## Licence
 

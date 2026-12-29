@@ -1,5 +1,5 @@
 import { THREE, clamp, lerp } from './util.js';
-import { U, GLSL_U, GLSL_FN } from './core.js';
+import { U, GLSL_U, GLSL_FN, GLSL_BD } from './core.js';
 import { WATER_Y } from './layout.js';
 import { refl } from './ground.js';
 import { G } from './g.js';
@@ -18,7 +18,7 @@ export function buildWater() {
   const RN = 74, SN = 96, p = [0, 0, 0], idx = []; for (let r = 1; r <= RN; r++) { const R = Math.pow(r / RN, 3.2) * 60 + r / RN * .3; for (let s = 0; s < SN; s++) { const a = s / SN * Math.PI * 2; p.push(Math.cos(a) * R, 0, Math.sin(a) * R); } } for (let s = 0; s < SN; s++) idx.push(0, 1 + (s + 1) % SN, 1 + s); for (let r = 0; r < RN - 1; r++) for (let s = 0; s < SN; s++) { const a = 1 + r * SN + s, b = 1 + r * SN + (s + 1) % SN; idx.push(a, b, a + SN, b, b + SN, a + SN); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx);
   const un = { ...U, ...refl, tS: { value: null }, uSW: { value: 14 }, uSC: { value: new THREE.Vector2() }, uGS: { value: 1 }, uAmp: { value: .1 } };
-  const mat = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: un, vertexShader: GLSL_U + `uniform sampler2D tS; uniform float uSW,uGS,uAmp; uniform vec2 uSC; uniform mat4 uReflM; varying vec3 vW; varying vec4 vRP; varying float vE; void main(){ vec3 q=position*uGS; vE=length(position.xz)/60.3; q.x+=uSC.x; q.z+=uSC.y; vec2 s=(q.xz-uSC)/uSW+.5; float h=0.; if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) h=texture2D(tS,s).r*uAmp; q.y=${WATER_Y.toFixed(3)}+h; vRP=uReflM*vec4(q.x,${WATER_Y.toFixed(3)},q.z,1.); vW=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`,
+  const mat = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: un, vertexShader: GLSL_U + GLSL_BD + `uniform sampler2D tS; uniform float uSW,uGS,uAmp; uniform vec2 uSC; uniform mat4 uReflM; varying vec3 vW; varying vec4 vRP; varying float vE; void main(){ vec3 q=position*uGS; vE=length(position.xz)/60.3; q.x+=uSC.x; q.z+=uSC.y; vec2 s=(q.xz-uSC)/uSW+.5; float h=0.; if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.) h=texture2D(tS,s).r*uAmp; q.y=${WATER_Y.toFixed(3)}+h; vRP=uReflM*vec4(q.x,${WATER_Y.toFixed(3)},q.z,1.); float bs_; q=bend(q,bs_); vW=q; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }`,
     fragmentShader: GLSL_U + GLSL_FN + `uniform sampler2D tS,uRefl; uniform float uSW,uAmp; uniform vec2 uSC; varying vec3 vW; varying vec4 vRP; varying float vE; float coastW(float x){ return 7000.+900.*sin(x/2600.+.7)+260.*sin(x/700.); }
     vec2 gn(vec2 p){ float e=.0045; float a=texture2D(uNoise,p).a; return vec2(a-texture2D(uNoise,p+vec2(e,0.)).a,a-texture2D(uNoise,p+vec2(0.,e)).a); }
     void main(){ vec3 V=cameraPosition-vW; float d=length(V); V/=d; vec2 w=vW.xz; float riv=1.-smoothstep(-840.,-790.,w.x); 
