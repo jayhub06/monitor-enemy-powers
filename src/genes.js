@@ -25,8 +25,3 @@ export const gv = k => cur()[k].v, gid = k => cur()[k].id;
 export const asleep = k => gene.got.filter(g => LOCI[k].v[g] !== undefined && g !== gid(k));
 // what changes when this one goes in: where it is the best there has been, and where he already had better
 export const compare = id => { const was = calc(gene.got.filter(k => k !== id)), won = [], lost = []; for (const k in LOCI) { const v = LOCI[k].v[id]; if (v === undefined) continue; const w = was[k]; (w.id === null || (LOCI[k].low ? v < w.v : v > w.v) ? won : lost).push({ k, v, old: w.id }); } return { won, lost, fate: FATE.includes(id) ? ORG[id] : null }; };
-// ===== the heirlooms. Three jobs, and for each of them the best anybody in the family ever was at it, who is not already one of the two he is wearing
-export const JOBS = { hit: { th: 'โจมตี', en: 'Strike', v: { cat: 1, cent: 2, cock: 3, riv2: 4, yak: 5, krut: 7, typh: 8, hare: 8.4, ares: 9, sol: 10 } }, hold: { th: 'ควบคุม', en: 'Control', v: { py: 1, crab: 1.5, squid: 3, naga: 6, rover: 7.5, nidh: 8, ghid: 8.5, jelly: 8.8, eye: 9.2 } }, take: { th: 'กลืนกิน', en: 'Devour', v: { bo: 1, croc: 2, riv: 3, apep: 7.5, rahu: 8.5, azat: 9, other: 9.5 } } };
-export const heirs = (a, b) => Object.keys(JOBS).map(j => { let id = null, v = 0; for (const g of gene.got) if (g !== a && g !== b && JOBS[j].v[g] > v) { v = JOBS[j].v[g]; id = g; } return id && { j, id }; });
-// everybody, best last, for when they all come out at once
-export const line = n => gene.got.filter(g => Object.values(JOBS).some(j => j.v[g])).map(g => [g, Math.max(...Object.values(JOBS).map(j => j.v[g] || 0))]).sort((a, b) => a[1] - b[1]).slice(-n).map(q => q[0]);
