@@ -19,9 +19,9 @@ export const LV = { dmg: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4, 4.8, 5.7, 6.8, 8.2]
 // who lives at each size
 export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: { ids: ['cent', 'crab', 'riv'], core: 1 }, 4: { ids: ['cock', 'yak'] }, 5: { ids: ['krut', 'naga', 'squid'] }, 6: { ids: ['riv2', 'ghid', 'typh'] }, 7: { ids: ['nidh', 'apep', 'azat'] }, 8: { ids: ['hare', 'rahu'], w: 1 }, 9: { ids: ['rover', 'ares'], w: 2 }, 10: { ids: ['jelly', 'eye'], w: 3 }, 11: { ids: ['other'], w: 4 } };
 // who has to go first
-export const AFTER = { azat: ['nidh', 'apep'], rahu: ['hare'], ares: ['rover'], eye: ['jelly'] };
+export const AFTER = { azat: ['nidh', 'apep'], rahu: ['hare'], yak: ['cock'], ares: ['rover'], eye: ['jelly'] };
 // how strong each of them is. Eating one puts all of it on the bar. The last one is worth everybody else put together
-export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 140, yak: 220, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, other: 60000, sol: 150000 };
+export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 120, yak: 240, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, other: 60000, sol: 150000 };
 // a full bar, in the same units, and how much of it ordinary food is able to fill
 export const STG = {}; for (const s in PLAN) { for (const k of PLAN[s].ids) STG[k] = +s; if (PLAN[s].core) STG.core = +s; }
 // how many forms ahead of somebody he is, as a number to multiply by
@@ -38,16 +38,16 @@ export const ORG = {
   riv: ['ส่วนที่มันขโมยไป', 'His share', 'เลือดเพิ่ม กัดค้างได้นานขึ้น', 'Everything he stole from you, back. You hold on longer'],
   core: ['ต่อมปฏิกรณ์', 'Reactor gland', 'ลมหายใจปรมาณู เติมด้วยการกินพลังงาน', 'Atomic breath. It runs on what you eat'],
   cock: ['กระดูกกลวง', 'Hollow bones', 'เร็วขึ้น กระโดดไกลขึ้น', 'Faster feet, much bigger leap'],
-  yak: ['แกนปฏิกรณ์ที่สอง', 'Second core', 'ผลิตพลังงานเอง เกราะเหล็ก', 'You now make your own charge. Iron in the scales'],
-  krut: ['ถุงลม', 'Air sacs', 'พ่นได้นานขึ้น', 'Bird lungs. The breath lasts longer'],
-  naga: ['อวัยวะไฟฟ้า', 'Electric organ', 'คำรามแล้วช็อตรอบตัว', 'Roar to discharge through everything nearby'],
+  yak: ['ดวงแก้วพายุ', 'Storm gem', 'อมตะชั่วครู่ตอนใกล้ตาย และเติมพลังงานเอง', 'When you are nearly dead you briefly cannot be. Also makes its own charge'],
+  krut: ['ถุงลมสวรรค์', 'Air sacs of heaven', 'พ่นได้นานขึ้น ฟ้ารักษาแผลเมื่อไม่โดนตี', 'The breath lasts longer, and the weather mends you whenever you are left alone'],
+  naga: ['ชีพจรบาดาล', 'Pulse of the deep', 'คำรามแล้วช็อตรอบตัว อยู่ในน้ำแล้วฟื้นเลือด', 'Roar to shock everything nearby. Standing in water heals you'],
   squid: ['เนื้อทนแรงดัน', 'Pressure flesh', 'ดำน้ำเร็ว แผลปิดไว', 'Swim faster, clot faster'],
   riv2: ['ตัวเขาทั้งตัว', 'All of him', 'ตัวหนาขึ้น เจ็บน้อยลง', 'Two monitors in one skin. Everything hurts less'],
-  ghid: ['เซลล์งอกใหม่', 'Regeneration', 'แผลปิดเอง', 'Wounds close while you watch'],
-  typh: ['หนังทนความร้อน', 'Heat-proof throat', 'ลมหายใจไม่เผาตัวเองอีก', 'Your own breath no longer burns you'],
-  nidh: ['ไส้กินซาก', 'Carrion gut', 'กินซากได้พลังสองเท่า', 'Carcasses give double. Venom gives nothing'],
-  apep: ['กระดูกขุดดิน', 'Quake bones', 'ลงพื้นแล้วดินแยก', 'When you land, the ground breaks'],
-  azat: ['ต้นน้ำ', 'The source', 'ไม่มีอะไรเหลือให้กินแล้ว', 'Nothing on Earth is above you now'],
+  ghid: ['เซลล์งอกใหม่', 'Regeneration', 'แผลปิดเองตลอดเวลา แม้ตอนสู้', 'Wounds close while you watch, even in the middle of a fight'],
+  typh: ['กล้ามเนื้อบิดาอสูร', 'Far too much muscle', 'แรงขึ้น 12% ตลอดไป ลมหายใจไม่เผาตัวเองอีก', 'You hit 12% harder for good, and your own breath no longer burns you'],
+  nidh: ['ผู้ไม่ยอมตาย', 'Will not die', 'เลือดหมดแล้วลุกได้อีกหนึ่งครั้งทุก 70 วินาที', 'When you should be dead, you are not. Once every 70 seconds. Carcasses give double'],
+  apep: ['ผู้กลืนอำนาจ', 'Eater of powers', 'ยิ่งโดนตี คูลดาวน์ยิ่งลด ลงพื้นแล้วดินแยก', 'Every hit you take is eaten: your skills come back sooner. The ground breaks when you land'],
+  azat: ['ต้นเหตุ', 'The cause', 'ทุก 15 วินาที การโจมตีแรงๆ หนึ่งครั้งจะไม่เคยเกิดขึ้น', 'Every 15 seconds, one heavy blow turns out never to have happened'],
   hare: ['ขากระโดดจันทร์', 'Moon legs', 'ตำทุกอย่างให้แบน', 'Four thousand years of pounding, now in your arms'],
   rahu: ['ลำคอไร้ก้น', 'Bottomless throat', 'กลืนแสงได้', 'You can swallow light'],
   rover: ['หางสว่าน', 'Drill marrow', 'หางเจาะทะลุหิน', 'A tail that goes through rock'],

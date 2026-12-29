@@ -5,7 +5,7 @@ const UN = { heli: 'เฮลิคอปเตอร์ Helicopter', tank: 'ร
 export const range = () => G.L * [0, 6, 6, 7.5, 11.5, 12.5, 12.5][Math.min(6, G.stage)];
 function list() {
   const l = G.liz, L = l.L, R = range(), out = []; const add = (ref, type, w, pos, alive, name, hp) => { pos(v); const q = v.distanceTo(l.pos); if (q > R * (type === 'boss' ? 2 : 1) || q < L * .3 && type !== 'boss') return; out.push({ ref, type, w, pos, alive, name, hp }); };
-  const b = G.boss; if (b && !b.finished) add(b, 'boss', .22, p => b.aim ? b.aim(p) : p.set(b.x, b.y + 66, b.z), () => !b.finished && G.boss === b, () => b.name || 'พญายักษ์ YAK-1', () => b.shield ? 1 : b.hp / (b.max || 100));
+  const b = G.boss; if (b && !b.finished) add(b, 'boss', .22, p => b.aim ? b.aim(p) : p.set(b.x, b.y + 66, b.z), () => !b.finished && G.boss === b, () => b.name || 'พญายักษ์', () => b.shield ? 1 : b.hp / (b.max || 100));
   for (const m of G.marks || []) if (!m.dead) add(m, 'mark', .32, p => m.d && m.aim ? m.aim(p) : p.set(m.x, m.y, m.z), () => !m.dead, () => m.th || m.name, m.hpK ? () => m.hpK() : null);
   for (const u of W.units) if (!u.dead) add(u, 'unit', .55, p => p.set(u.e.x, u.e.y + 1.5, u.e.z), () => !u.dead, () => UN[u.e.kind.name] || UN[u.ty] || 'หน่วยปราบปราม Response unit');
   if (L > 110) { for (const t of country.towns) if (!t.eaten && !t.cooked) add(t, 'town', .5, p => p.set(t.x, t.y + t.h * .4, t.z), () => !t.eaten && !t.cooked, () => `${t.th} ${t.en}`); for (const e of W.big || []) if (!e.dead && !e.eat) add(e, 'big', 1.7, p => p.set(e.x, e.y + 4, e.z), () => !e.dead && !e.eat, () => e.sea ? 'เรือสินค้า Container ship' : 'เครื่องบินโดยสาร Airliner'); }
@@ -19,7 +19,7 @@ function set(t, a) { cur = t; auto = !!a; if (t) { t.t = G.time; G.audio?.lock?.
 // button: take, next, or (when there is nothing else) release
 export function toggleLock() {  if (!cur || auto) { seen = []; const b = auto ? cur : best(.75); if (b) { seen.push(b.ref); set(b); } else G.ui.tip('ไม่มีเป้าในระยะ Nothing in range', 2); return; } const n = best(.85, seen); if (n) { seen.push(n.ref); if (seen.length > 5) seen.shift(); set(n); } else { seen = []; set(null); } }
 // starting to charge without a target takes one if it is nearly under the crosshair anyway
-export function keepLock(on) { if (on) { if (!cur) { const b = best(.21); if (b) set(b, true); } } else { hT = 0; if (auto) set(null); } }
+export function keepLock(on) { if (on) { if (!cur) { const m = best(.62), b = m && (m.type === 'mark' || m.type === 'boss') ? m : best(.21); if (b) set(b, true); } } else { hT = 0; if (auto) set(null); } }
 const hold = new THREE.Vector3(); let hT = 0; export function aimPoint(out) { if (hT > 0) { out.copy(hold); return true; } if (!cur) return null; cur.pos(out); return cur; }
 export function updateLock(dt, I) { if (!cur) return; if (hT > 0) { hT -= dt; if (hT <= 0 && G.liz.brc) { const n = beside(hold); if (n) { const a = auto; set(n); auto = a; } } }
   if (!cur) return; if (!cur.alive()) { const was = auto; if (G.liz.brc) { hold.copy(lastP); hT = .75; cur = null; auto = was; G.lock = null; return; } set(was ? null : best(.7)); if (!cur) return; }

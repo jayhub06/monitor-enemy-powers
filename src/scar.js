@@ -3,6 +3,7 @@
 import { THREE, clamp, RNG, TAU, hyp } from './util.js';
 import { U, GLSL_FN } from './core.js'; import { terrainH, isWater } from './layout.js'; import { Geo } from './geo.js'; import { Kind, propMat } from './kinds.js'; import { G } from './g.js';
 let CX = -295, CZ = -70, CS = 2800; const FX = 0, FZ = -3500, FS = 42000, CAP = 96; let A, B, scn, cam, mesh, geo, iA, iB, dq, dscn, Q = [], cool = 0, warm = 0, dirty = true; const craters = [];
+G.furrow = (a, b, c, d, w) => streak(a, b, c, d, w, .25); G.scarAt = (x, z, r) => { crater(x, z, r); stamp(x, z, r * 1.4, { heat: .15 }); };
 export const scar = { warm: () => { const c = new THREE.Camera(), s = new THREE.Scene(), m = new THREE.Mesh(dq.geometry, dq.material); s.add(m); return [[scn, cam], [s, c]]; }, n: 0, stamp, streak, crater, update, reset, world };
 export function buildScar() {
   const mk = n => new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, depthBuffer: false }); A = mk(G.q >= 1 ? 1024 : 512); B = mk(1024); U.uScar.value = A.texture; U.uScarF.value = B.texture;

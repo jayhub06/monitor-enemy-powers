@@ -42,11 +42,11 @@ Phones and tablets get on-screen buttons.
 
 ## Folders
 
-- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the power each monster gives, `moves.js` and `fusion.js` how a new set of four is made, `blasts.js` what the blast turns into, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `mythic.js` the mythic form, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipes and how eaten monsters mix into them, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
+- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the power each monster gives, `moves.js` and `fusion.js` how a new set of four is made, `blasts.js` what the blast turns into, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `yak.js` the temple giant, `wrath.js` what each god does to you, `gods.js` what you can do once you have eaten one, `godfx.js` the water, circles and holes they share, `wounds.js` and `wreck.js` what the breath does to a body and to a city, `mythic.js` the mythic form, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipes and how eaten monsters mix into them, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
 - `docs/` the published build that GitHub Pages serves. Update it with `npm run release`.
 - `test/` browser test scripts. They need Playwright, which is not in `package.json`. `bot.js` plays the game by itself.
 
-Versions 1 to 9 are separate commits.
+Versions 1 to 10 are separate commits.
 
 ## Licence
 
