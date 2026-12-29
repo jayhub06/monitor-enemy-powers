@@ -1,5 +1,5 @@
 // ---------- The mythic form. Some of what he eats was never an animal. What it was made of stays in him: in the skin, in the breath, in everything he does. ----------
-import { THREE, clamp, damp, smooth, lerp, TAU } from './util.js'; import { G, emit, on } from './g.js'; import { U } from './core.js'; import { fx } from './fx.js'; import { sky } from './sky.js'; import { LU, NS } from './lizmesh.js'; import { terrainH, WATER_Y, isWater } from './layout.js'; import { scar } from './scar.js'; import { bio } from './bio.js'; import { mythK } from './forms.js'; import { breath } from './beam.js';
+import { THREE, clamp, damp, smooth, lerp, TAU } from './util.js'; import { G, emit, on } from './g.js'; import { U } from './core.js'; import { fx } from './fx.js'; import { sky } from './sky.js'; import { LU, NS } from './lizmesh.js'; import { terrainH, WATER_Y, isWater } from './layout.js'; import { scar } from './scar.js'; import { bio } from './bio.js'; import { mythK } from './forms.js'; import { breath, tierCol } from './beam.js'; import { syncBody, prep, body, bodyName } from './wear.js'; import { huskOff } from './bio.js'; import { LEADS } from './recipes.js';
 export const my = { got: [], n: 0, m: null, mul: () => 1 + .07 * my.n };
 const rnd = () => Math.random() - .5, flat = (x, z) => Math.max(terrainH(x, z), WATER_Y), num = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const rise = (p, L, c, n, k = 1) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU; fx.glow(p.x + Math.cos(a) * L * .1, p.y + rnd() * L * .1, p.z + Math.sin(a) * L * .1, L * (.03 + .04 * Math.random()) * k, c, 3.5, .35 + Math.random() * .3, [Math.cos(a) * L * .4 * k, L * (.1 + Math.random() * .4) * k, Math.sin(a) * L * .4 * k]); } };
@@ -15,24 +15,26 @@ export const EL = {
   azat: { c: '#7affea', th: 'ต้นน้ำ', en: 'The Source', d: ['ทุกอย่างเริ่มจากตรงนี้', 'Where all of this started'], hit(p, L, k, f, lite) { G.kit.dome(p.clone(), L * (lite ? .3 : .8), .5, '#7affea', .9); G.blow(p.x, p.y, p.z, L * .3, { d: 4 * k, tick: lite, b: 2 }); } },
 };
 export const isMyth = id => !!EL[id];
-export const mythName = () => my.n ? `MYTHIC ${num[my.n]}` : '';
+export const mythName = () => { const b = bodyName(); return my.n ? b ? `${b[1]} ${num[my.n]}` : `MYTHIC ${num[my.n]}` : ''; }, mythTh = () => bodyName()?.[0] || '';
 const C = Object.fromEntries(Object.keys(EL).map(k => [k, new THREE.Color(EL[k].c).multiplyScalar(1)])), _c = new THREE.Color();
 export const elCol = (t, o = _c) => { const n = my.n; if (!n) return null; const q = ((t % n) + n) % n, i = q | 0; return o.copy(C[my.got[i]]).lerp(C[my.got[(i + 1) % n]], smooth(.6, 1, q - i)); };
-const set = () => { my.n = my.got.length; mythK.n = my.n; LU.uMyN.value = Math.max(1, my.n); my.got.forEach((k, i) => LU.uMyC.value[i].copy(C[k])); };
+const set = () => { my.n = my.got.length; mythK.n = my.n; LU.uMyN.value = Math.max(1, my.n); };
 export function presetMyth() { my.got = bio.got.filter(isMyth); my.m = null; set(); LU.uMy.value = my.k = my.n ? goal() : 0; LU.uMyS.value = 1.1; mythK.k = my.n ? 1 : 0; G.ui.myth?.(); }
 const goal = () => my.n ? .62 + .38 * clamp((my.n - 1) / 4) : 0;
 // the breath: whatever it touches gets one of them after the other
 let bt = 0, bi = 0; export function mythBreath(p, tr, f) { if (!my.n || G.time < bt) return; bt = G.time + Math.max(.17, .36 - .03 * my.n); EL[my.got[bi++ % my.n]].hit(p.clone(), G.L * (.8 + .06 * tr), .34 * (1 + .12 * tr), f, 1); }
 export function mythNuke(x, y, z, R) { if (!my.n) return; const p = new THREE.Vector3(x, y, z); my.got.forEach((k, i) => G.kit.later(.15 + i * .16, () => { const a = i * 2.4; EL[k].hit(new THREE.Vector3(p.x + Math.cos(a) * R * .35, p.y + R * .1, p.z + Math.sin(a) * R * .35), R * 1.3, .8, G.foe && !G.foe.dead ? G.foe : null); })); }
-on('organ', ({ id }) => { if (!EL[id]) return; const first = !my.n; my.got.push(id); set(); my.m = { id, t: id === 'azat' ? 0 : -.55, first, T: first ? 4.6 : 2.6 }; if (first) LU.uMyS.value = 0; });
+on('organ', ({ id }) => { if (!EL[id]) return; const first = !my.n; my.got.push(id); set(); my.m = { id, t: id === 'azat' ? 0 : -.55, first, T: first ? 4.6 : 2.6 }; if (first) LU.uMyS.value = 0; if (LEADS[id]) G.kit.later(.12, () => G.prepBody(G.stage)); });
 let em = 0;
 export function updateMyth(dt) { const l = G.liz, L = l.L, m = my.m;
   if (m) { const o = m.t; m.t += dt; const t = m.t, c = EL[m.id].c, calm = m.id !== 'azat' && !(G.foe && !G.foe.dead && G.foe.st !== 'over' && G.foe.st !== 'carc') && !bio.m;
     if (o < 0 && t >= 0 && calm) { if (G.cine > 0) m.t = -.2; else { m.c = 1; G.cine = G.cineT = m.T; G.cineK = 'myth'; if (l.mode === 'ground') { l.stand = 0; } G.audio.duck?.(.4); } }
     if (m.t > 0) { const e = m.first ? 2.1 : 1; if (t < e) { LU.uMy.value = my.k = damp(my.k || 0, goal(), 3, dt); if (m.first) LU.uMyS.value = 1.1 * smooth(0, e, t); LU.uMyP.value = .5 + .5 * smooth(0, e, t); if ((m.h = (m.h || 0) - dt) < 0) { m.h = lerp(.6, .22, t / e); G.audio.heart(L); G.shake(.12); for (let i = 0; i < 7; i++) { const q = l.D[NS - 3 - ((t / e) * (NS - 4) | 0)] || l.D[4]; suck(q, L * .6, C[m.id].toArray(), 3); } } fx.glow(l.D[4].x, l.D[4].y, l.D[4].z, L * .12, c, 1.6 * t / e, .08); }
-      else if (!m.b) { m.b = 1; LU.uMyS.value = 1.1; LU.uMyP.value = 2.6; l.roar = 1; l.rdur = m.first ? 2 : 1.3; G.audio.roar(L * 1.4); G.audio.boom(l.pos.x, l.pos.z, 1.6); G.shake(1); G.flashW = Math.max(G.flashW || 0, .35); breath.fuel = 1; const p = l.D[4].clone(); G.kit.dome(p, L * (m.first ? 2.6 : 1.6), .9, c, 1.2); for (const r of [.8, 1.4, 2.1]) fx.ring(l.pos.x, flat(l.pos.x, l.pos.z), l.pos.z, L * r, .5 + r * .3); rise(p, L * 1.6, c, 26, .8); emit('mythic', { id: m.id, n: my.n, first: m.first }); G.ui.myth?.(1); }
+      else if (!m.b) { m.b = 1; huskOff(l); LU.uMyS.value = 1.1; LU.uMyP.value = 2.6; l.roar = 1; l.rdur = m.first ? 2 : 1.3; G.audio.roar(L * 1.4); G.audio.boom(l.pos.x, l.pos.z, 1.6); G.shake(1); G.flashW = Math.max(G.flashW || 0, .35); breath.fuel = 1; const p = l.D[4].clone(); G.kit.dome(p, L * (m.first ? 2.6 : 1.6), .9, c, 1.2); for (const r of [.8, 1.4, 2.1]) fx.ring(l.pos.x, flat(l.pos.x, l.pos.z), l.pos.z, L * r, .5 + r * .3); rise(p, L * 1.6, c, 26, .8); emit('mythic', { id: m.id, n: my.n, first: m.first }); G.ui.myth?.(1); }
       if (t > m.T) my.m = null; } }
-  mythK.k = damp(mythK.k, my.n ? 1 : 0, .9, dt); if (!my.n) { LU.uMy.value = my.k = damp(my.k || 0, 0, 2, dt); return; }
+  syncBody(dt, my); mythK.k = damp(mythK.k, my.n ? 1 : 0, .9, dt); if (!my.n) { const on = body.cur && bio.core; if (on) { LU.uMyC.value[0].setRGB(...tierCol()); LU.uMyP.value = 1; } LU.uMy.value = my.k = damp(my.k || 0, on ? .22 + .9 * (breath.ph ? 1 : 0) + .3 * (l.roK || 0) : 0, 3, dt); return; }
   if (!m) LU.uMy.value = my.k = damp(my.k || 0, goal(), 1, dt); LU.uMyP.value = damp(LU.uMyP.value, .72 + .5 * (l.roK || 0) + (l.pow ? .5 : 0) + (breath.ph ? .7 : 0), 2.4, dt);
   if (!l.dying && l.mesh.visible && (em += dt * (3 + my.n * 2.2)) > 1) { em = 0; const k = my.got[Math.random() * my.n | 0], p = l.D[1 + (Math.random() * 12 | 0)], a = Math.random() * TAU; k === 'apep' ? fx.smoke(p.x, p.y + L * .04, p.z, L * .03, 1, '#120a1e') : fx.glow(p.x + Math.cos(a) * L * .06, p.y + L * .02, p.z + Math.sin(a) * L * .06, L * .014, EL[k].c, 3, 1, [Math.cos(a) * L * .03, L * .07, Math.sin(a) * L * .03]); } }
 void sky; void U;
+
+G.prepBody = s => prep(s, my.got.filter(k => LEADS[k]));
