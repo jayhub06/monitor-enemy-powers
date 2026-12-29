@@ -1,5 +1,5 @@
 // ---------- The inside of the animal. Something in the Gulf is getting into the fish, the fish into everything else, and everything else into him. ----------
-import { THREE, clamp, lerp, damp, smooth, hyp, TAU, pick } from './util.js'; import { G, emit, on } from './g.js'; import { LU, NS, CH, HIP, SJ } from './lizmesh.js'; import { fx } from './fx.js'; import { colsNear, collapse } from './city.js'; import { terrainH, WATER_Y } from './layout.js'; import { ORG, PLAN, SIZE, LAST, org, PW, NEED, FOOD } from './forms.js'; import { patch } from './core.js';
+import { THREE, clamp, lerp, damp, smooth, hyp, TAU, pick } from './util.js'; import { G, emit, on } from './g.js'; import { LU, NS, CH, HIP, SJ } from './lizmesh.js'; import { fx } from './fx.js'; import { colsNear, collapse } from './city.js'; import { terrainH, WATER_Y, WLD } from './layout.js'; import { ORG, PLAN, SIZE , org, PW, NEED, FOOD } from './forms.js'; import { patch } from './core.js';
 export const bio = { ms: 0, ff: 0, got: [], n: 0, core: false, exp: { gun: 0, blast: 0, bite: 0, venom: 0, hit: 0, shock: 0, heat: 0 }, lvl: { gun: 0, blast: 0, bite: 0, venom: 0, hit: 0, shock: 0, heat: 0 }, w: [], ready: false, m: null, arm: 0, fever: 0, chunks: 0, people: 0 };
 export const has = k => bio.got.includes(k);
 // resistance is what healing leaves behind, plus whatever the last few meals were made of
@@ -9,9 +9,9 @@ export const mul = { get tail() { return has('py') ? 1.3 : 1; }, get bite() { re
 export const plan = () => PLAN[G.stage]; export const apexN = () => (plan()?.ids || []).filter(has).length;
 // one bar. Monsters fill it by how strong they were; everything else on the menu tops it up, a little less each time
 export const evo = () => clamp(bio.ms + bio.ff), worth = id => PW[id] / NEED[G.stage], might = () => bio.got.reduce((a, k) => a + PW[k], 5) + Math.round(bio.ff * NEED[G.stage]);
-const done = () => G.stage < LAST && evo() >= .999;
+const done = () => G.stage < 7 && evo() >= .999;
 const fit = () => { if (G.stage === 1) { const l = G.liz; l.Lt = Math.max(l.Lt, 1.4 * Math.pow(SIZE[1] / 1.4, evo())); } };
-export function grow(g) { const c = FOOD[G.stage]; if (!c || bio.m) return; const o = evo(); bio.ff += g * (G.stage === 1 ? .42 : .5) * (has('bo') ? 1.25 : 1) * Math.max(.06, 1 - bio.ff / c); if (evo() > o) { fit(); G.evoP = .25; } }
+export function grow(g) { const c = FOOD[G.stage]; if (!c || bio.m || WLD.id) return; const o = evo(); bio.ff += g * (G.stage === 1 ? .42 : .5) * (has('bo') ? 1.25 : 1) * Math.max(.06, 1 - bio.ff / c); if (evo() > o) { fit(); G.evoP = .25; } }
 export function feed(v, heal = 0) { const l = G.liz; l.hp = Math.min(100, l.hp + heal * (has('nidh') ? 1.4 : 1)); for (const w of bio.w) if (w.k > 0) w.k = Math.max(0, w.k - heal * .012 - v * .25); for (const t in bio.exp) { const n = bio.lvl[t]; if (n < 3 && bio.exp[t] > STEP[n] && !(t === 'gun' && has('croc'))) { bio.lvl[t]++; bio.arm = Math.min(1, bio.arm + .07); emit('adapt', { t, n: n + 1, th: NAME[t][0], en: NAME[t][1] }); G.audio.goal(); break; } } }
 export const charge = v => { if (bio.core) G.addCharge?.(v); };
 export function gain(id, quiet) { if (has(id)) return; bio.got.push(id); org[id] = quiet ? 1 : 0; if (id === 'core') bio.core = true; if (quiet) return; feed(.5, 100); charge(1); (bio.at ||= {})[id] = G.stage; bio.ms += worth(id); G.evoP = 1; fit(); emit('organ', { id, o: ORG[id] }); G.audio.goal(); }

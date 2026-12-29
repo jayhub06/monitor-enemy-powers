@@ -2,8 +2,8 @@
 // r soot, g heat (cools), b crater rim, a glassed ground. Ground, buildings, trees and rubble all read from them.
 import { THREE, clamp, RNG, TAU, hyp } from './util.js';
 import { U, GLSL_FN } from './core.js'; import { terrainH, isWater } from './layout.js'; import { Geo } from './geo.js'; import { Kind, propMat } from './kinds.js'; import { G } from './g.js';
-const CX = -295, CZ = -70, CS = 2800, FX = 0, FZ = -3500, FS = 42000, CAP = 96; let A, B, scn, cam, mesh, geo, iA, iB, dq, dscn, Q = [], cool = 0, warm = 0, dirty = true; const craters = [];
-export const scar = { warm: () => { const c = new THREE.Camera(), s = new THREE.Scene(), m = new THREE.Mesh(dq.geometry, dq.material); s.add(m); return [[scn, cam], [s, c]]; }, n: 0, stamp, streak, crater, update, reset };
+let CX = -295, CZ = -70, CS = 2800; const FX = 0, FZ = -3500, FS = 42000, CAP = 96; let A, B, scn, cam, mesh, geo, iA, iB, dq, dscn, Q = [], cool = 0, warm = 0, dirty = true; const craters = [];
+export const scar = { warm: () => { const c = new THREE.Camera(), s = new THREE.Scene(), m = new THREE.Mesh(dq.geometry, dq.material); s.add(m); return [[scn, cam], [s, c]]; }, n: 0, stamp, streak, crater, update, reset, world };
 export function buildScar() {
   const mk = n => new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, depthBuffer: false }); A = mk(G.q >= 1 ? 1024 : 512); B = mk(1024); U.uScar.value = A.texture; U.uScarF.value = B.texture;
   geo = new THREE.InstancedBufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]); iA = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4); iB = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4); geo.setAttribute('iA', iA); geo.setAttribute('iB', iB);
@@ -27,3 +27,5 @@ function update(dt) {
   R.setRenderTarget(o); R.autoClear = ac;
 }
 function reset() { }
+// another world: a clean map, laid over wherever that is
+function world(id, c) { Q.length = 0; for (const c of craters.splice(0)) c.e.kind.remove(c.e); [CX, CZ, CS] = id ? [40000, 0, 6400] : [-295, -70, 2800]; U.uScM.value.set(CX, CZ, CS, id ? 1 : 0); scar.K.mesh.material.color.setRGB(...(c || [1, 1, 1])); const R = G.renderer, o = R.getRenderTarget(); R.setRenderTarget(A); R.setClearColor(0, 0); R.clear(); R.setRenderTarget(o); }

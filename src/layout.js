@@ -7,7 +7,9 @@ export const XL = [ // [x, halfwidth]
 export const ZL = [[-900, 8], [-780, 7], [-660, 10], [-540, 7], [-420, 7], [-300, 9], [-170, 9], [-50, 6], [60, 6], [170, 13], [290, 6.5], [400, 13], [520, 7], [640, 8], [760, 8]];
 export const XW = [[-1160, 7], [-1275, 6.5], [-1390, 7]].reverse(); // Thonburi side
 export const CANAL = { z0: -492, z1: -468, x1: 900 };
-export const OUT = 5200, WIDE = { x: 21000, z0: -21000, z1: 17500 };
+export const OUT = 5200, WIDE = { x: 21000, x0: -21000, x1: 21000, z0: -21000, z1: 17500 };
+// which world this is. The others are kept a long way east, where nothing else is
+export const WLD = { id: 0, h: null }, CX = 40000;
 export const coastZ = x => 7000 + 900 * Math.sin(x / 2600 + .7) + 260 * Math.sin(x / 700);
 // The Gulf of Thailand, deepened for the lead actor. The seabed shader in sea.js carries the same sums: change both or neither.
 export function seaH(x, z) { const d = z - coastZ(x); if (d < 0) return Math.min(3, -4 - d * .12); const e = Math.max(0, d - 2400), k = smooth(150, 1800, d); let h = -4 - .112 * d - .40 * e * smooth(0, 1500, e) + k * (24 * Math.sin(x / 310 + 1.3 * Math.sin(z / 420)) * Math.sin(z / 270 + .8 * Math.sin(x / 510)) + 70 * Math.sin(x / 1300 + z / 1900) * Math.sin(z / 1100 - x / 2300) + smooth(1600, 4200, d) * 150 * Math.abs(Math.sin(x / 1700 + .5 * Math.sin(z / 900)))); return Math.max(-2700, Math.min(h, -4 - d * .03)); }
@@ -56,6 +58,7 @@ export function parkH(x, z) {
 }
 // Terrain height without buildings. Water beds are below WATER_Y.
 export function terrainH(x, z) {
+  if (x > 32000) return WLD.h ? WLD.h(x - CX, z) : .08;
   if (inPark(x, z)) return parkH(x, z);
   if (x < -OUT || x > OUT || z < -OUT || z > OUT) return countryH(x, z);
   if (inRiver(x, z)) return onBridge(x, z) ? 0 : -14;

@@ -1,7 +1,7 @@
 // ---------- Which body he is wearing, and the moment he stops wearing the last one. ----------
 import { THREE, clamp, smooth, lerp } from './util.js'; import { G } from './g.js'; import { LU, BLK, SJ, bodyR, lizardGeometry, lizardMaterial } from './lizmesh.js'; import { recipe, build, LEADS } from './recipes.js'; import { bio, has } from './bio.js'; import { skin } from './forms.js'; import { bodyKey as hw } from './body.js';
 export const body = { cur: null, next: null, key: 'n1' }; const OLD = []; let base = null;
-const keyOf = (s, my) => my.length && s >= 5 ? 'm' + my.join() + s : 'n' + Math.min(5, s);
+const keyOf = (s_, my, s = Math.min(7, s_)) => my.length && s >= 5 ? 'm' + my.join() + s : 'n' + Math.min(5, s);
 // make the next one early, while there is something else to look at
 export function prep(stage, myths) { const k = keyOf(stage, myths); if (k === 'n1' || body.key === k || body.next?.key === k) return; if (body.next) { body.next.geo.dispose(); body.next.hide.dispose(); } body.next = build(recipe(stage, myths, has)); const R = G.renderer; if (R?.initTexture) { R.initTexture(body.next.hide.map); R.initTexture(body.next.hide.gm); } }
 function wear(l, stage, myths, snap) {

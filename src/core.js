@@ -4,7 +4,7 @@ export const U = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
   uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() }, uFogDen: { value: .001 }, uFogH: { value: 90 },
   uGlow: { value: new THREE.Color() }, uGlowH: { value: 14 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uFlash: { value: 0 },
-  uScar: { value: null }, uScarF: { value: null }, uUW: { value: 0 }, uUWD: { value: .01 }, uUWS: { value: 600 }, uUWT: { value: new THREE.Color(.05, .42, .50) }, uUWB: { value: new THREE.Color(.006, .05, .10) }, uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uScar: { value: null }, uScM: { value: new THREE.Vector4(-295, -70, 2800, 0) }, uScarF: { value: null }, uUW: { value: 0 }, uUWD: { value: .01 }, uUWS: { value: 600 }, uUWT: { value: new THREE.Color(.05, .42, .50) }, uUWB: { value: new THREE.Color(.006, .05, .10) }, uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 { // noise texture: r fbm, g fine, b voronoi-ish, a mid
   const r = RNG(5), pts = []; for (let i = 0; i < 64; i++) pts.push([r(), r()]);
@@ -16,7 +16,7 @@ export const U = {
 }
 export const GLSL_U = `
 uniform float uTime,uFogDen,uFogH,uGlowH,uNight,uWet,uRain,uFlash,uL,uCut,uCutR,uWind,uBlk;
-uniform vec4 uBL; uniform vec3 uBA,uBB,uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise,uScar,uScarF; uniform float uUW,uUWD,uUWS; uniform vec3 uUWT,uUWB;
+uniform vec4 uBL,uScM; uniform vec3 uBA,uBB,uSunDir,uSunCol,uFogCol,uFogSun,uGlow,uPl; uniform sampler2D uNoise,uScar,uScarF; uniform float uUW,uUWD,uUWS; uniform vec3 uUWT,uUWB;
 `;
 export const GLSL_FN = `
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -33,7 +33,7 @@ vec3 applyFog(vec3 c, vec3 wp, vec3 cam){
   vec3 fc=uFogCol+uFogSun*s; fc+=uFlash*vec3(.35,.4,.55);
   return mix(c,fc,clamp(f,0.,1.));
 }
-vec4 scarAt(vec2 w){ vec2 u=(w-vec2(-295.,-70.))/2800.+.5; vec4 a=vec4(0.); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) a=texture2D(uScar,u); vec2 f=(w-vec2(0.,-3500.))/42000.+.5; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.) a=max(a,texture2D(uScarF,f)); return a; }
+vec4 scarAt(vec2 w){ vec2 u=(w-uScM.xy)/uScM.z+.5; vec4 a=vec4(0.); if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) a=texture2D(uScar,u); vec2 f=(w-vec2(0.,-3500.))/42000.+.5; if(uScM.w<.5&&f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.) a=max(a,texture2D(uScarF,f)); return a; }
 float bayer(vec2 p){p=mod(floor(p),4.);float a=mod(p.x+p.y*2.,4.);return fract((a*4.+mod(p.y*2.+p.x*3.,4.))/16.+.03);}
 `;
 THREE.ShaderChunk.fog_vertex = ''; THREE.ShaderChunk.fog_pars_vertex = ''; THREE.ShaderChunk.fog_pars_fragment = ''; THREE.ShaderChunk.fog_fragment = '';

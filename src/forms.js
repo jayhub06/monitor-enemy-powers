@@ -10,20 +10,23 @@ const F = {}; export const mythK = { k: 0, n: 0 }; export const org = {}; // org
 export function form(L, own = true, out = F) { let i = 0; while (i < ST.length - 2 && L > ST[i + 1]) i++; const t = clamp(Math.log(L / ST[i]) / Math.log(ST[i + 1] / ST[i])); for (const k in T) out[k] = lerp(T[k][i], T[k][i + 1], t);
   if (own) { const f = skin.f; if (f) { const e = 1 - Math.pow(1 - skin.t, 3); for (const k of KS) out[k] = lerp(skin.a[k] ?? f[k], f[k], e); out.sp = 1; { const q = skin.pl; out.pl = q >= 1 ? 1 : 1 - Math.pow(1 - q, 3) * Math.cos(q * 7); } if (skin.t >= 1) skin.a = {}; } if (out !== F) for (const k of KS) F[k] = out[k]; } else { out.sp *= 1.3; out.pl *= .35; }
   return out; }
-export const LAST = 7, SIZE = [0, 3, 9, 26, 88, 190, 245, 300];
+export const LAST = 11, SIZE = [0, 3, 9, 26, 88, 190, 245, 300, 330, 360, 400, 440];
 // name, then what the new shape can do that the last one could not
-export const FORMS = [, ['ตัวเงินตัวทอง', 'Water Monitor', 'เริ่มจากตรงนี้', 'Where everyone starts'], ['นักล่าข้างถนน', 'Street Predator', 'ใหญ่เท่ารถบรรทุก กัดแรงขึ้น', 'Truck-sized. Everything you own hits harder'], ['สองขา', 'Biped', 'ยืนสองขา พังตึกได้', 'Two legs. Buildings are now optional'], ['มหันตภัย', 'Calamity', 'หางฟาดครั้งที่สามปล่อยคลื่นกระแทกรอบตัว', 'The third tail swing throws a shockwave'], ['พญาตัวเงิน', 'Grand Monitor', 'เสียงคำรามพังตึก', 'Your roar flattens a district'], ['เตาหลอม', 'Furnace', 'ผิวร้อนจัด ใครเข้าใกล้โดนเผา', 'Your hide burns anything that gets close'], ['ปลายห่วงโซ่อาหาร', 'End of the Food Chain', 'พลังทุกอย่างกลับมาเร็วเป็นสองเท่า', 'Every power comes back twice as fast']];
+export const FORMS = [, ['ตัวเงินตัวทอง', 'Water Monitor', 'เริ่มจากตรงนี้', 'Where everyone starts'], ['นักล่าข้างถนน', 'Street Predator', 'ใหญ่เท่ารถบรรทุก กัดแรงขึ้น', 'Truck-sized. Everything you own hits harder'], ['สองขา', 'Biped', 'ยืนสองขา พังตึกได้', 'Two legs. Buildings are now optional'], ['มหันตภัย', 'Calamity', 'หางฟาดครั้งที่สามปล่อยคลื่นกระแทกรอบตัว', 'The third tail swing throws a shockwave'], ['พญาตัวเงิน', 'Grand Monitor', 'เสียงคำรามพังตึก', 'Your roar flattens a district'], ['เตาหลอม', 'Furnace', 'ผิวร้อนจัด ใครเข้าใกล้โดนเผา', 'Your hide burns anything that gets close'], ['ปลายห่วงโซ่อาหาร', 'End of the Food Chain', 'พลังทุกอย่างกลับมาเร็วเป็นสองเท่า', 'Every power comes back twice as fast'],
+  ['ผู้เหยียบจันทร์', 'Moonwalker', 'แรงโน้มถ่วงต่ำ โดดได้สูงกว่าเดิมสองเท่า', 'Low gravity. Every jump goes more than twice as high'], ['ผู้บุกรุกดาวแดง', 'Red Planet Trespasser', 'ดาวอังคารดึงคุณไว้แค่ครึ่งเดียว', 'Mars only pulls half as hard as Bangkok'], ['ผู้เดินบนพายุ', 'Stormwalker', 'ไม่มีใครบอกเขาว่าที่นี่ไม่มีพื้น', 'There is no ground on Jupiter. Nobody has told him'], ['หน้าประตูตะวัน', 'At the Sun’s Door', 'ใครชนะ ได้ดวงอาทิตย์ไป', 'Whoever wins gets the Sun']];
 // what each form is worth: damage out, punishment taken, how long a power needs to come back
-export const LV = { dmg: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4], vit: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4], cd: [1, 1, .96, .92, .88, .82, .74, .5] };
+export const LV = { dmg: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4, 4.8, 5.7, 6.8, 8.2], vit: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4, 4.8, 5.7, 6.8, 8.2], cd: [1, 1, .96, .92, .88, .82, .74, .5, .48, .46, .44, .42] };
 // who lives at each size
-export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: { ids: ['cent', 'crab', 'riv'], core: 1 }, 4: { ids: ['cock', 'yak'] }, 5: { ids: ['krut', 'naga', 'squid'] }, 6: { ids: ['riv2', 'ghid', 'typh'] }, 7: { ids: ['nidh', 'apep', 'azat'] } };
+export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: { ids: ['cent', 'crab', 'riv'], core: 1 }, 4: { ids: ['cock', 'yak'] }, 5: { ids: ['krut', 'naga', 'squid'] }, 6: { ids: ['riv2', 'ghid', 'typh'] }, 7: { ids: ['nidh', 'apep', 'azat'] }, 8: { ids: ['hare', 'rahu'], w: 1 }, 9: { ids: ['rover', 'ares'], w: 2 }, 10: { ids: ['jelly', 'eye'], w: 3 }, 11: { ids: ['other'], w: 4 } };
+// who has to go first
+export const AFTER = { azat: ['nidh', 'apep'], rahu: ['hare'], ares: ['rover'], eye: ['jelly'] };
 // how strong each of them is. Eating one puts all of it on the bar. The last one is worth everybody else put together
-export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 140, yak: 220, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000 };
+export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 140, yak: 220, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, other: 60000, sol: 150000 };
 // a full bar, in the same units, and how much of it ordinary food is able to fill
 export const STG = {}; for (const s in PLAN) { for (const k of PLAN[s].ids) STG[k] = +s; if (PLAN[s].core) STG.core = +s; }
 // how many forms ahead of somebody he is, as a number to multiply by
 export const edge = (id, st, k = 'dmg') => Math.max(1, LV[k][st] / LV[k][STG[id] || st]);
-export const NEED = [1, 14.5, 100, 380, 450, 764, 2075, 6650], FOOD = [0, .62, .36, .33, .33, .40, .34, .02];
+export const NEED = [1, 14.5, 100, 380, 450, 764, 2075, 6650, 9600, 18000, 30000, 60000], FOOD = [0, .62, .36, .33, .33, .40, .34, .02, 0, 0, 0, 0];
 // organ: Thai, English, what it does
 export const ORG = {
   cat: ['ตับเมือก', 'Slime liver', 'เปลี่ยนสารพิษเป็นการเติบโต', 'Turns poison into growth. This is how it starts'],
@@ -44,4 +47,12 @@ export const ORG = {
   typh: ['หนังทนความร้อน', 'Heat-proof throat', 'ลมหายใจไม่เผาตัวเองอีก', 'Your own breath no longer burns you'],
   nidh: ['ไส้กินซาก', 'Carrion gut', 'กินซากได้พลังสองเท่า', 'Carcasses give double. Venom gives nothing'],
   apep: ['กระดูกขุดดิน', 'Quake bones', 'ลงพื้นแล้วดินแยก', 'When you land, the ground breaks'],
-  azat: ['ต้นน้ำ', 'The source', 'ไม่มีอะไรเหลือให้กินแล้ว', 'There is nothing above you now'] };
+  azat: ['ต้นน้ำ', 'The source', 'ไม่มีอะไรเหลือให้กินแล้ว', 'Nothing on Earth is above you now'],
+  hare: ['ขากระโดดจันทร์', 'Moon legs', 'ตำทุกอย่างให้แบน', 'Four thousand years of pounding, now in your arms'],
+  rahu: ['ลำคอไร้ก้น', 'Bottomless throat', 'กลืนแสงได้', 'You can swallow light'],
+  rover: ['หางสว่าน', 'Drill marrow', 'หางเจาะทะลุหิน', 'A tail that goes through rock'],
+  ares: ['กล้ามเนื้อสนิม', 'War muscle', 'ยิ่งโดนตียิ่งดื้อ', 'Built by a planet that never stopped fighting'],
+  jelly: ['เยื่อสายฟ้า', 'Storm membrane', 'พายุอยู่ในตัว', 'Weather, on the inside'],
+  eye: ['ตาที่ไม่หลับ', 'The unblinking eye', 'พายุสี่ร้อยปีอยู่ข้างใน', 'A storm four hundred years old, behind your ribs'],
+  other: ['สิ่งที่มันกินมา', 'Everything it ever ate', 'ทั้งดาวของมันอยู่ในนี้', 'Its whole planet is in here somewhere'],
+  sol: ['ดวงอาทิตย์', 'The Sun', 'พลังทั้งหมดที่มี', 'The power of the Sun'] };

@@ -1,7 +1,7 @@
 import { THREE, clamp, lerp, smooth } from './util.js';
 import { U, GLSL_U, GLSL_FN } from './core.js';
 import { G } from './g.js';
-import { SunLight } from 'three/addons/lights/SunLight.js';
+import { SPACE } from './space.js'; import { SunLight } from 'three/addons/lights/SunLight.js';
 const c = (r, g, b, k = 1) => [r * k, g * k, b * k];
 // time of day keys: 0 golden, 1 sunset, 2 blue hour, 3 monsoon night, 4 showdown night, 5 dawn
 const KEYS = [
@@ -16,15 +16,15 @@ const KEYS = [
 ];
 // the hours, in seconds between keys. A day in here is about twelve minutes and he has no say in it
 const DUR = [120, 70, 70, 80, 70, 80, 120, 110]; export const sky = { tod: 0, sunI: 1, day: 0, run: true };
-const u = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uCl: { value: new THREE.Color() }, uCd: { value: new THREE.Color() }, uCov: { value: .4 }, uGlowS: { value: new THREE.Color() }, uSunVis: { value: 1 }, uBolt: { value: new THREE.Vector4(0, 0, 0, 0) } };
+const u = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uCl: { value: new THREE.Color() }, uCd: { value: new THREE.Color() }, uCov: { value: .4 }, uGlowS: { value: new THREE.Color() }, uSunVis: { value: 1 }, uBolt: { value: new THREE.Vector4(0, 0, 0, 0) }, uWld: { value: 0 }, uSk: { value: 1 }, uSunC: { value: new THREE.Vector3(0, 0, 1) } }; export const skyU = u;
 export function buildSky() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: true, uniforms: { ...U, ...u },
     vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.); gl_Position=p.xyww; gl_Position.z=p.w*.99999; }',
-    fragmentShader: GLSL_U + GLSL_FN + `varying vec3 vD; uniform vec3 uZen,uHor,uCl,uCd,uGlowS; uniform float uCov,uSunVis; uniform vec4 uBolt;
+    fragmentShader: GLSL_U + GLSL_FN + SPACE + `varying vec3 vD; uniform vec3 uZen,uHor,uCl,uCd,uGlowS; uniform float uCov,uSunVis; uniform vec4 uBolt;
     float cl(vec2 p){ return texture2D(uNoise,p*.05+uTime*.0012).r*.62+texture2D(uNoise,p*.17-uTime*.002).a*.28+texture2D(uNoise,p*.6+uTime*.004).g*.10; }
     float bolt(vec3 d){ if(uBolt.w<=0.) return 0.; float az=atan(d.z,d.x)-uBolt.x; az=mod(az+3.14159,6.28318)-3.14159; float y=d.y; if(y<0.||y>uBolt.y) return 0.; float n=0.,a=.09,f=9.; for(int i=0;i<4;i++){ n+=(texture2D(uNoise,vec2(y*f*.13+uBolt.z,uBolt.z*3.7)).r-.5)*a*2.; f*=2.3; a*=.5; } float w=.0022; float b=w/(abs(az-n)+w*.4); float br=0.; float n2=n+(y-uBolt.y*.6)*.5*sign(sin(uBolt.z*40.))+(texture2D(uNoise,vec2(y*3.+uBolt.z,.3)).r-.5)*.1; if(y<uBolt.y*.6) br=w*.4/(abs(az-n2)+w*.4); return (b*b+br*br)*uBolt.w; }
-    void main(){ vec3 d=normalize(vD); if(uUW>.5){ gl_FragColor=vec4(uwCol(d,cameraPosition),1.); return; } float y=max(d.y,0.); float sd=max(dot(d,uSunDir),0.);
+    void main(){ vec3 d=normalize(vD); if(uWld>.5){ gl_FragColor=vec4(space(d,60.)+uFlash*vec3(.05,.06,.1),0.); return; } if(uUW>.5){ gl_FragColor=vec4(uwCol(d,cameraPosition),1.); return; } float y=max(d.y,0.); float sd=max(dot(d,uSunDir),0.);
       vec3 h=uHor+uFogSun*pow(sd,5.)*.9; vec3 col=mix(h,uZen,1.-exp(-y*4.2)); col=mix(col,uFogCol+uFogSun*pow(sd,6.),exp(-y*16.)*.85);
       col+=uGlowS*exp(-y*6.);
       float st=step(.9972,h21(floor(vec2(atan(d.z,d.x)*220.,d.y*240.)))); col+=st*uNight*smoothstep(.1,.5,y)*.5*(1.-uCov);
@@ -35,7 +35,7 @@ export function buildSky() {
       gl_FragColor=vec4(col,0.); }`,
   });
   const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), mat); dome.frustumCulled = false; dome.renderOrder = 5; G.scene.add(dome); sky.dome = dome;
-  sky.envScene = new THREE.Scene(); const m2 = new THREE.ShaderMaterial({ side: mat.side, depthWrite: mat.depthWrite, depthTest: mat.depthTest, vertexShader: mat.vertexShader, uniforms: mat.uniforms }); m2.fragmentShader = mat.fragmentShader.replace('*26.', '*3.'); const d2 = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 24), m2); d2.frustumCulled = false; m2.vertexShader = 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'; sky.envScene.add(d2); sky.pm = new THREE.PMREMGenerator(G.renderer);
+  sky.envScene = new THREE.Scene(); const m2 = new THREE.ShaderMaterial({ side: mat.side, depthWrite: mat.depthWrite, depthTest: mat.depthTest, vertexShader: mat.vertexShader, uniforms: mat.uniforms }); m2.fragmentShader = mat.fragmentShader.replace('*26.', '*3.').replace('space(d,60.)', 'space(d,2.2)'); const d2 = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 24), m2); d2.frustumCulled = false; m2.vertexShader = 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'; sky.envScene.add(d2); sky.pm = new THREE.PMREMGenerator(G.renderer);
   const L = new SunLight(0xffffff, 1); L.castShadow = true; L.shadow.mapSize.set(G.shadowRes, G.shadowRes); L.shadow.bias = -.0004; L.shadow.radius = 2.2; G.scene.add(L, L.target || new THREE.Object3D()); sky.light = L; G.sun = L;
   sky.lastEnv = -9; applyTod(0, true);
 }
@@ -50,6 +50,7 @@ export function applyTod(t, force) {
   if (force || Math.abs(t - sky.lastEnv) > .34) { sky.lastEnv = t; const fl = U.uFlash.value, bw = u.uBolt.value.w; U.uFlash.value = 0; u.uBolt.value.w = 0; const rt = sky.pm.fromScene(sky.envScene, 0, .1, 20); U.uFlash.value = fl; u.uBolt.value.w = bw; if (sky.rt) sky.rt.dispose(); sky.rt = rt; G.scene.environment = rt.texture; }
   G.scene.environmentIntensity = sky.amb;
 }
+export function bakeEnv() { sky.lastEnv = -9; const rt = sky.pm.fromScene(sky.envScene, 0, .1, 20); if (sky.rt) sky.rt.dispose(); sky.rt = rt; G.scene.environment = rt.texture; }
 let nextBolt = 6;
 export function lightning(k = 1) { u.uBolt.value.set(Math.random() * 6.28, .35 + Math.random() * .3, Math.random() * 10, 2.5 * k); sky.fl = k; G.audio?.thunder(.4 + Math.random() * 2.2, k); }
 export function updateSky(dt, cam) {
