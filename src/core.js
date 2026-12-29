@@ -5,7 +5,7 @@ export const U = {
   uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() }, uFogDen: { value: .001 }, uFogH: { value: 90 },
   uGlow: { value: new THREE.Color() }, uGlowH: { value: 14 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uFlash: { value: 0 },
   uScar: { value: null }, uScM: { value: new THREE.Vector4(-295, -70, 2800, 0) }, uScarF: { value: null }, uUW: { value: 0 }, uUWD: { value: .01 }, uUWS: { value: 600 }, uUWT: { value: new THREE.Color(.05, .42, .50) }, uUWB: { value: new THREE.Color(.006, .05, .10) }, uPl: { value: new THREE.Vector3() }, uL: { value: 1.4 }, uCut: { value: 1 }, uCutR: { value: .5 }, uWind: { value: .4 }, uBlk: { value: 0 }, uBA: { value: new THREE.Vector3() }, uBB: { value: new THREE.Vector3(0, 0, 1) }, uBL: { value: new THREE.Vector4(0, 0, 0, 0) },
-  uBd: { value: new THREE.Vector4(0, 0, 0, 0) }, uBe: { value: new THREE.Vector4(0, 0, 0, 0) }, uBf: { value: new THREE.Vector4(0, 0, 0, 0) }, uBg: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uBd: { value: new THREE.Vector4(0, 0, 0, 0) }, uBe: { value: new THREE.Vector4(0, 0, 0, 0) }, uBf: { value: new THREE.Vector4(0, 0, 0, 0) }, uBg: { value: new THREE.Vector4(1, 0, 0, 0) }, uDry: { value: new THREE.Vector3() },
 };
 { // noise texture: r fbm, g fine, b voronoi-ish, a mid
   const r = RNG(5), pts = []; for (let i = 0; i < 64; i++) pts.push([r(), r()]);

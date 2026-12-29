@@ -13,7 +13,7 @@ G.fate = (d, x, z, src) => { const l = G.liz, L = l.L; if (d < 3) return d;
   return d; };
 // the war god's share of it: the worse it is going, the harder he hits
 export const rage = () => has('ares') ? .45 * smooth(75, 15, G.liz?.hp ?? 100) : 0;
-export function updateGods(dt) { const l = G.liz, L = l.L, f = G.foe; for (const k of ['cy', 'cn', 'cz', 'blink']) S[k] = Math.max(0, (S[k] || 0) - dt); if (G.tstop > 0) { G.tstop -= dt; G.desK = Math.max(G.desK || 0, .55 * smooth(0, .3, G.tstop)); G.hueK = .05; } G.wrp = damp(G.wrp || 0, 0, 3, dt); if (S.blink > 0) G.hueK = S.blink * 2.4;
+export function updateGods(dt) { const l = G.liz, L = l.L, f = G.foe; for (const k of ['cy', 'cn', 'cz', 'blink']) S[k] = Math.max(0, (S[k] || 0) - dt); if (G.tstop > 0) { G.tstop -= dt; G.desK = Math.max(G.desK || 0, .55 * smooth(0, .3, G.tstop));  } G.wrp = damp(G.wrp || 0, 0, 3, dt); if (S.blink > 0) G.hueK = S.blink * 2.4;
   if ((S.ht -= dt) < 0) { S.ht = .12; S.h.push({ hp: l.hp, f, tk: f?.took || 0, D: [0, 2, 4, 6, 8, 11].map(i => [l.D[i].x, l.D[i].y, l.D[i].z]) }); if (S.h.length > 50) S.h.shift(); }
   if (!l.dying) { if (S.heal > 0) { const q = Math.min(S.heal, dt * 9); S.heal -= q; l.hp = Math.min(100, l.hp + q); if (Math.random() < dt * 14) { const p = l.D[1 + (Math.random() * 9 | 0)]; fx.glow(p.x + rn() * L * .12, p.y, p.z + rn() * L * .12, L * .03, '#fff0a0', 4, .8, [0, L * .3, 0]); } } let r = gv('blood'); if (has('krut') && game.noHit > 4) r += .8; if (has('naga') && l.inWater) r += 1.4; if (r && l.hp < 100) l.hp = Math.min(100, l.hp + r * dt); }
   // gold

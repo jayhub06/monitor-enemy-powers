@@ -1,5 +1,5 @@
 // ---------- Some of what he eats was never an animal. It does not change his shape: only growing up does that. It changes what he is made of on the inside, and what comes out. ----------
-import { THREE, clamp, damp, smooth, lerp, TAU } from './util.js'; import { G, emit, on } from './g.js'; import { fx } from './fx.js'; import { LU } from './lizmesh.js'; import { terrainH, WATER_Y } from './layout.js'; import { bio } from './bio.js'; import { mythK } from './forms.js'; import { breath, tierCol } from './beam.js'; import { syncBody, prep, body } from './wear.js'; import { grow1 } from './matter.js';
+import { THREE, clamp, damp, smooth, lerp, TAU } from './util.js'; import { G, emit, on } from './g.js'; import { fx } from './fx.js'; import { LU } from './lizmesh.js'; import { terrainH, WATER_Y } from './layout.js'; import { bio } from './bio.js'; import { mythK } from './forms.js'; import { breath, tierCol } from './beam.js'; import { syncBody, prep, body } from './wear.js';
 export const my = { got: [], n: 0, m: null, mul: () => 1 + .07 * my.n };
 const flat = (x, z) => Math.max(terrainH(x, z), WATER_Y);
 // who counts as one, and the colour of the light they give off
@@ -13,14 +13,13 @@ export function presetMyth() { my.got = bio.got.filter(isMyth); my.m = null; set
 // wherever the breath lands, the stuff takes root in it for a moment
 let bt = 0, bi = 0; export function mythBreath(p, tr, f) { const e = G.ess; if (!my.n || !e || G.time < bt) return; bt = G.time + Math.max(.17, .36 - .03 * my.n); const L = G.L * (.8 + .06 * tr), W = e.law, l = G.liz, x = p.x, y = p.y, z = p.z, a0 = bi++ * 1.7; fx.glow(x, y, z, L * .22, e.A, 3, .16);
   for (let i = 0; i < 3; i++) { const a = a0 + i * 2.1; fx.glow(x, y, z, L * .035, i ? e.A : e.B, 5, .5, [Math.cos(a) * L, L * .4, Math.sin(a) * L]); }
-  G.kit.run(.34, k => { const g = smooth(0, .25, k) * (1 - smooth(.6, 1, k)); for (let j = 0; j < 5; j++) { const a = a0 + j * 1.26; grow1(x, y, z, Math.cos(a), .25 + .6 * Math.sin(j * 2.3 + a0), Math.sin(a), L * (.20 + .08 * (j % 3)), L * .026, g, j * 1.7 + a0, e, 0, .1); } });
   if (f && !l.dying && W.heal) l.hp = Math.min(100, l.hp + Math.min(.4, W.heal * .03)); G.blow(x, y, z, L * .24, { d: 1.05 * (W.d || 1) * (1 + .12 * tr), ven: W.ven ? 1 + W.ven * .3 : 0, tick: 1, b: 1.8 }); }
 // it goes down, and everything already in there goes with it
 on('organ', ({ id }) => { if (!EL[id]) return; const first = !my.n; my.got.push(id); set(); my.m = { id, t: id === 'azat' ? 0 : -.55, first, T: 1.5 }; });
 let em = 0;
 export function updateMyth(dt) { const l = G.liz, L = l.L, m = my.m, e = G.ess, c = e?.A || '#6ac4ff';
   if (m) { m.t += dt; const t = m.t; if (t > 0 && t < .8 && (m.h = (m.h || 0) - dt) < 0) { m.h = .16; G.audio.heart(L); G.shake(.1); const p = l.D[4]; for (let i = 0; i < 12; i++) { const a = Math.random() * TAU, r = L * .4; fx.glow(p.x + Math.cos(a) * r, p.y + (Math.random() - .3) * r, p.z + Math.sin(a) * r, L * .03, i % 3 ? c : e?.B || c, 4, .3, [-Math.cos(a) * r * 3, 0, -Math.sin(a) * r * 3]); } }
-    if (t >= .8 && !m.b) { m.b = 1; l.roar = 1; l.rdur = 1.3; G.audio.roar(L * 1.4); G.audio.boom(l.pos.x, l.pos.z, 1.4); G.shake(.8); breath.fuel = 1; const p = l.D[4].clone(); G.kit.dome(p, L * 1.7, .9, c, 1.1); for (const r of [.8, 1.4, 2.1]) fx.ring(l.pos.x, flat(l.pos.x, l.pos.z), l.pos.z, L * r, .5 + r * .3); if (e) G.kit.run(1, k => { const g = smooth(0, .2, k) * (1 - smooth(.6, 1, k)); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = L * (.35 + .025 * i); grow1(l.pos.x + Math.cos(a) * r, flat(l.pos.x, l.pos.z) - L * .02, l.pos.z + Math.sin(a) * r, Math.cos(a) * .5, 1, Math.sin(a) * .5, L * (.16 + .14 * ((i * 7) % 5) / 5), L * .025, g, i, e); } }); emit('mythic', { id: m.id, n: my.n, first: m.first }); G.ui.myth?.(1); }
+    if (t >= .8 && !m.b) { m.b = 1; l.roar = 1; l.rdur = 1.3; G.audio.roar(L * 1.4); G.audio.boom(l.pos.x, l.pos.z, 1.4); G.shake(.8); breath.fuel = 1; G.gust?.(l.pos.x, l.pos.z, L * 2, L, L * .5); for (const r of [.8, 1.4, 2.1]) fx.ring(l.pos.x, flat(l.pos.x, l.pos.z), l.pos.z, L * r, .5 + r * .3); emit('mythic', { id: m.id, n: my.n, first: m.first }); G.ui.myth?.(1); }
     if (t > m.T) my.m = null; }
   syncBody(dt); mythK.k = damp(mythK.k, my.n ? 1 : 0, .9, dt); const g0 = goal();
   // before anything mythic, the light inside him is only the reactor
@@ -28,4 +27,4 @@ export function updateMyth(dt) { const l = G.liz, L = l.L, m = my.m, e = G.ess, 
   LU.uMyS.value = 1.1; LU.uMy.value = my.k = damp(my.k || 0, g0, 1, dt); LU.uMyP.value = damp(LU.uMyP.value, .72 + .5 * (l.roK || 0) + (l.pow ? .5 : 0) + (breath.ph ? .7 : 0), 2.4, dt);
   if (!l.dying && l.mesh.visible && (em += dt * (2 + G.stage)) > 1) { em = 0; const p = l.D[1 + (Math.random() * 12 | 0)], a = Math.random() * TAU; fx.glow(p.x + Math.cos(a) * L * .06, p.y + L * .02, p.z + Math.sin(a) * L * .06, L * .014, body.cur.R.c0, 3, 1, [Math.cos(a) * L * .03, L * .07, Math.sin(a) * L * .03]); } }
 void clamp; void lerp;
-G.prepBody = (s, last) => prep(s, last);
+G.prepBody = prep;

@@ -10,7 +10,7 @@ const F = {}; export const mythK = { k: 0, n: 0 }; export const org = {}; // org
 export function form(L, own = true, out = F) { let i = 0; while (i < ST.length - 2 && L > ST[i + 1]) i++; const t = clamp(Math.log(L / ST[i]) / Math.log(ST[i + 1] / ST[i])); for (const k in T) out[k] = lerp(T[k][i], T[k][i + 1], t);
   if (own) { const f = skin.f; if (f) { const e = 1 - Math.pow(1 - skin.t, 3); for (const k of KS) out[k] = lerp(skin.a[k] ?? f[k], f[k], e); out.sp = 1; { const q = skin.pl; out.pl = q >= 1 ? 1 : 1 - Math.pow(1 - q, 3) * Math.cos(q * 7); } if (skin.t >= 1) skin.a = {}; } if (out !== F) for (const k of KS) F[k] = out[k]; } else { out.sp *= 1.3; out.pl *= .35; }
   return out; }
-export const LAST = 11, SIZE = [0, 3, 9, 26, 88, 190, 245, 300, 330, 360, 400, 440];
+export const LAST = 11, SIZE = [0, 3, 9, 26, 88, 190, 245, 300, 300, 330, 360, 400], END = 440;
 // name, then what the new shape can do that the last one could not
 export const FORMS = [, ['ตัวเงินตัวทอง', 'Water Monitor', 'เริ่มจากตรงนี้', 'Where everyone starts'], ['นักล่าข้างถนน', 'Street Predator', 'ใหญ่เท่ารถบรรทุก กัดแรงขึ้น', 'Truck-sized. Everything you own hits harder'], ['สองขา', 'Biped', 'ยืนสองขา พังตึกได้', 'Two legs. Buildings are now optional'], ['มหันตภัย', 'Calamity', 'หางฟาดครั้งที่สามปล่อยคลื่นกระแทกรอบตัว', 'The third tail swing throws a shockwave'], ['พญาตัวเงิน', 'Grand Monitor', 'เสียงคำรามพังตึก', 'Your roar flattens a district'], ['เตาหลอม', 'Furnace', 'ผิวร้อนจัด ใครเข้าใกล้โดนเผา', 'Your hide burns anything that gets close'], ['ปลายห่วงโซ่อาหาร', 'End of the Food Chain', 'พลังทุกอย่างกลับมาเร็วเป็นสองเท่า', 'Every power comes back twice as fast'],
   ['ผู้เหยียบจันทร์', 'Moonwalker', 'แรงโน้มถ่วงต่ำ โดดได้สูงกว่าเดิมสองเท่า', 'Low gravity. Every jump goes more than twice as high'], ['ผู้บุกรุกดาวแดง', 'Red Planet Trespasser', 'ดาวอังคารดึงคุณไว้แค่ครึ่งเดียว', 'Mars only pulls half as hard as Bangkok'], ['ผู้เดินบนพายุ', 'Stormwalker', 'ไม่มีใครบอกเขาว่าที่นี่ไม่มีพื้น', 'There is no ground on Jupiter. Nobody has told him'], ['หน้าประตูตะวัน', 'At the Sun’s Door', 'ใครชนะ ได้ดวงอาทิตย์ไป', 'Whoever wins gets the Sun']];
@@ -19,14 +19,42 @@ export const LV = { dmg: [1, 1, 1.25, 1.6, 2.0, 2.5, 3.1, 4, 4.8, 5.7, 6.8, 8.2]
 // who lives at each size
 export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: { ids: ['cent', 'crab', 'riv'], core: 1 }, 4: { ids: ['cock', 'yak'] }, 5: { ids: ['krut', 'naga', 'squid'] }, 6: { ids: ['riv2', 'ghid', 'typh'] }, 7: { ids: ['nidh', 'apep', 'azat'] }, 8: { ids: ['hare', 'rahu'], w: 1 }, 9: { ids: ['rover', 'ares'], w: 2 }, 10: { ids: ['jelly', 'eye'], w: 3 }, 11: { ids: ['other'], w: 4 } };
 // who has to go first
-export const AFTER = { azat: ['nidh', 'apep'], rahu: ['hare'], yak: ['cock'], ares: ['rover'], eye: ['jelly'] };
+export const AFTER = { naga: ['squid'], azat: ['nidh', 'apep'], rahu: ['hare'], yak: ['cock'], ares: ['rover'], eye: ['jelly'] };
 // how strong each of them is. Eating one puts all of it on the bar. The last one is worth everybody else put together
 export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 120, yak: 240, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, other: 60000, sol: 150000 };
+// Animals he can beat with the body he already has. These he cannot: whoever is on this list forces him to change shape, there and then
+export const MYTH = new Set(['yak', 'krut', 'naga', 'riv2', 'ghid', 'typh', 'nidh', 'apep', 'azat', 'hare', 'rahu', 'rover', 'ares', 'jelly', 'eye', 'other', 'sol']);
+// how big he ends up: part of the way for each of them that is gone
+export const sizeAt = (s, has) => { const I = PLAN[s].ids.filter(k => MYTH.has(k)); return I.length ? lerp(SIZE[s], SIZE[s + 1] || END, I.filter(has).length / I.length) : SIZE[s + 1]; };
+// every body he has ever had: Thai, English, and what it was that made it necessary
+export const BODY = {
+  1: ['ตัวเงินตัวทอง', 'Water Monitor', 'ยังไม่เคยมีใครบังคับให้เขาเปลี่ยน', 'Nothing has forced him to change yet'],
+  2: ['นักล่าข้างถนน', 'Street Predator', 'ปลาดุกหนักกว่าเขาสองเท่า คอกับกรามเลยหนาขึ้น', 'The catfish outweighed him two to one. He grew the neck and jaws to finish it sooner'],
+  3: ['สองขา', 'Biped', 'ทุกตัวที่ล่าเขาอยู่ติดพื้น เขาเลยยืนขึ้น', 'Everything that hunted him stayed close to the ground. So he stood up'],
+  4: ['มหันตภัย', 'Calamity', 'พิษ ก้ามหิน และคู่แค้น สอนว่าหนาไว้ก่อนดีกว่า', 'Venom, stone claws and a rival taught him the same lesson: be thicker'],
+  yak: ['กะโหลกพังประตู', 'Gatebreaker', 'กระบองฟาดลงหัวทุกครั้ง กะโหลกเลยกลายเป็นอาวุธ', 'The club always came down on his head. So the head became the weapon'],
+  krut: ['คอชะเง้อฟ้า', 'Skywatcher', 'ถูกโจมตีจากฟ้า คอกับขาเลยยืดขึ้นไปหา', 'Every blow came out of the sky. His neck and legs grew up to meet it'],
+  naga: ['ครีบทวนน้ำ', 'Rivercutter', 'เคยถูกรัดแล้วกดน้ำ ตัวเลยยาว ลื่น และมีหนามทุกจุดที่จับได้', 'He was coiled and held under. Now he is long, slick, and spined everywhere you could hold him'],
+  riv2: ['ตัวต่อตัว', 'Old Bull', 'สู้กับร่างเดียวกับตัวเอง คนที่หัวใหญ่กว่าชนะ', 'He fought his own shape. The one with the bigger head walked away'],
+  ghid: ['ถ่วงพื้น', 'Deadweight', 'ถูกยกลอยจากพื้น เลยหนัก เตี้ย และกว้าง จนไม่มีอะไรยกได้อีก', 'It took the ground away from him. Now he is too low, too wide and too dense to be lifted'],
+  typh: ['แขนพันตัน', 'Mountain Arms', 'แพ้แรงมาครั้งเดียว ครั้งเดียวพอ', 'He was overpowered once. His arms saw to it that once was enough'],
+  nidh: ['ไม่เหลือเนื้อ', 'Lean Years', 'มันกินทุกอย่างที่นิ่ม เขาเลยไม่เหลืออะไรนิ่ม', 'It eats whatever is soft. So he has nothing soft left'],
+  apep: ['หัวลิ่ม', 'Wedgehead', 'ถูกกลืนใต้ดินที่ไม่มีแสง หัวเลยเป็นลิ่ม มือเป็นพลั่ว', 'He was swallowed underground, in the dark. His head became a wedge and his hands became shovels'],
+  azat: ['สี่มือ', 'Four Hands', 'มันมาจากทุกทิศพร้อมกัน สองมือไม่พอ', 'It came from every side at once. Two hands were not enough'],
+  hare: ['ขายาว', 'Longshanks', 'ตามมันไม่ทัน ขาหลังเลยยาวเป็นสองเท่า', 'He could not catch it. His hind legs took that personally'],
+  rahu: ['ปากกว้างกว่า', 'Bigger Mouth', 'มันพยายามกลืนเขา เขาเลยอ้าให้กว้างกว่า', 'It tried to swallow him. He grew a mouth that could swallow it first'],
+  rover: ['เกล็ดซ้อน', 'Shingleback', 'สว่านกับใบเลื่อยหาทุกร่อง เกล็ดเลยซ้อนกันจนไม่มีร่อง', 'Drills and saws went for every gap. So the scales overlap and there are no gaps'],
+  ares: ['เกราะสงคราม', 'Warplate', 'ไม่ได้หลบหอกของเทพสงคราม แค่หนากว่าหอก', 'He never learned to dodge the god of war’s spear. He got thicker than the spear'],
+  jelly: ['ใบเรือพายุ', 'Stormsail', 'ไม่มีพื้นให้ยืน เลยสร้างใบเรือกับหางสามเส้นไว้ทรงตัว', 'There was no ground to stand on. A sail and three tails keep him upright in the wind'],
+  eye: ['คมลม', 'Windcutter', 'ลมสี่ร้อยปีฉีกทุกอย่างที่กว้าง เขาเลยเหลือแต่คม', 'Four hundred years of wind tears off anything wide. What is left of him is an edge'],
+  other: ['สิ่งที่มันไม่เคยเห็น', 'Never Seen Before', 'มันรู้จักทุกร่างที่เขาเคยเป็น เขาเลยต้องเป็นสิ่งใหม่', 'It knew every body he had ever had. So he had to become one it did not'],
+  sol: ['ซี่โครงขังตะวัน', 'Sunkeeper', 'กินดวงอาทิตย์แล้วต้องมีที่เก็บ', 'He ate the Sun. Something had to be built strong enough to keep it in'],
+};
 // a full bar, in the same units, and how much of it ordinary food is able to fill
 export const STG = {}; for (const s in PLAN) { for (const k of PLAN[s].ids) STG[k] = +s; if (PLAN[s].core) STG.core = +s; }
 // how many forms ahead of somebody he is, as a number to multiply by
 export const edge = (id, st, k = 'dmg') => Math.max(1, LV[k][st] / LV[k][STG[id] || st]);
-export const NEED = [1, 14.5, 100, 380, 450, 764, 2075, 6650, 9600, 18000, 30000, 60000], FOOD = [0, .62, .36, .33, .33, .40, .34, .02, 0, 0, 0, 0];
+export const NEED = [1, 11, 80, 305, 300, 650, 1, 1, 1, 1, 1, 1], FOOD = [0, .62, .05, .05, .05, .05, .05, .02, 0, 0, 0, 0];
 // organ: Thai, English, what it does
 export const ORG = {
   cat: ['ตับเมือก', 'Slime liver', 'เปลี่ยนสารพิษเป็นการเติบโต', 'Turns poison into growth. This is how it starts'],
