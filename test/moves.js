@@ -1,6 +1,6 @@
-// Every one of the 104 moves, in awkward places. MD=none nobody there, sea underwater, cut the game restarts half-way. IDS=cat,bo for some of them.
+// Every one of the 108 moves, in awkward places. MD=none nobody there, sea underwater, cut the game restarts half-way. IDS=cat,bo for some of them.
 // Then the family tree: no trait he ever learned may go missing or get weaker
-const ST={cat:2,bo:3,py:3,croc:3,cent:4,crab:4,riv:4,cock:4,yak:5,krut:5,naga:5,squid:5,riv2:6,ghid:6,typh:6,nidh:7,apep:7,azat:7,hare:8,rahu:8,rover:9,ares:9,jelly:10,eye:10,other:11,sol:11};
+const ST={cat:2,bo:3,py:3,croc:3,cent:4,crab:4,riv:4,cock:4,yak:5,krut:5,naga:5,squid:5,riv2:6,ghid:6,typh:6,nidh:7,apep:7,azat:7,hare:8,rahu:8,rover:9,ares:9,jelly:10,eye:10,home:11,other:11,sol:11};
 module.exports=async(p,h)=>{ const A=process.env.IDS?process.env.IDS.split(','):Object.keys(ST), MD=process.env.MD; for(const id of A){ const r=await p.evaluate(async([id,S,MD])=>{ const G=MON.G,out=[]; G.hold=true; const l=G.liz;
  for(let s=0;s<4;s++){ try{ G.start(S); MON.hunt.rest=999; MON.mil.cd=1e9; if(!MON.bio.got.includes(id)) MON.gain(id,true); MON.presetMyth(); MON.forge([...MON.bio.got.filter(k=>MON.POW[k]&&k!==id),id]);
   if(MD==='sea'&&S<8&&S>2){ l.pos.set(2000,-20,9000+l.L*3); l.reset(); MON.spawnFoe(S>4?'naga':'croc',l.pos.x+l.L*1.5,l.pos.z); } else if(MD==='boss'&&S===4){ l.pos.set(...(window.BP||[l.pos.x,l.pos.y,l.pos.z])); }

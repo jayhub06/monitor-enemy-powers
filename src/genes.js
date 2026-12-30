@@ -4,18 +4,18 @@ const pc = v => Math.round(v * 100);
 // a place on the genome, what everybody who has ever had an opinion about it was worth, and how to say the number out loud
 export const LOCI = {
   hide: { th: 'หนัง', en: 'Hide', z: 0, v: { croc: .16, crab: .20, riv: .24, riv2: .32, typh: .38, ares: .43, eye: .48, other: .52, sol: .7 }, s: v => [`เจ็บน้อยลง ${pc(v)}%`, `hits hurt ${pc(v)}% less`] },
-  blood: { th: 'เลือด', en: 'Blood', z: 0, v: { bo: .1, riv: .25, squid: .45, ghid: .9, nidh: 1.1, hare: 1.35, rahu: 1.5, other: 1.8, sol: 4 }, s: v => [`ฟื้น ${v}/วิ แม้ตอนสู้`, `heals ${v} a second, even in a fight`] },
+  blood: { th: 'เลือด', en: 'Blood', z: 0, v: { bo: .1, riv: .25, squid: .45, ghid: .9, nidh: 1.1, rahu: 1.5, other: 1.8, sol: 4 }, s: v => [`ฟื้น ${v}/วิ แม้ตอนสู้`, `heals ${v} a second, even in a fight`] },
   muscle: { th: 'กล้ามเนื้อ', en: 'Muscle', z: 1, v: { py: 1.02, croc: 1.04, riv: 1.06, yak: 1.09, typh: 1.16, ares: 1.21, other: 1.27, sol: 1.5 }, s: v => [`แรงขึ้น ${pc(v - 1)}%`, `everything hits ${pc(v - 1)}% harder`] },
   legs: { th: 'ขา', en: 'Legs', z: 1, v: { bo: 1.04, cock: 1.12, krut: 1.15, hare: 1.22, other: 1.25 }, s: v => [`เร็วขึ้น ${pc(v - 1)}% โดดไกล`, `${pc(v - 1)}% faster, bigger leap`] },
   jaws: { th: 'กราม', en: 'Jaws', z: 1, v: { bo: 1.08, croc: 1.3, riv: 1.42, riv2: 1.5, apep: 1.62, rahu: 1.85, other: 2 }, s: v => [`กัดแรงขึ้น ${pc(v - 1)}%`, `bites ${pc(v - 1)}% deeper`] },
   tail: { th: 'หาง', en: 'Tail', z: 1, v: { py: 1.3, riv2: 1.36, ghid: 1.44, apep: 1.5, rover: 1.8, other: 1.9 }, s: v => [`หางแรงขึ้น ${pc(v - 1)}%`, `tail hits ${pc(v - 1)}% harder`] },
-  lungs: { th: 'ปอด', en: 'Lungs', z: 1, v: { core: 1.0, krut: 1.4, typh: 1.5, azat: 1.6, eye: 1.8, sol: 3 }, s: v => [`พ่นได้นานขึ้น ${pc(v - 1)}%`, `breath lasts ${pc(v - 1)}% longer`] },
-  heart: { th: 'เตาปฏิกรณ์', en: 'Reactor', z: 1, v: { core: 1.0, yak: 1.76, azat: 2.1, jelly: 2.5, sol: 6 }, s: v => [`เติมเองเร็ว ×${v}`, `refills itself ×${v}`] },
+  lungs: { th: 'ปอด', en: 'Lungs', z: 1, v: { core: 1.0, krut: 1.4, typh: 1.5, azat: 1.6, jelly: 1.7, eye: 1.8, sol: 3 }, s: v => [`พ่นได้นานขึ้น ${pc(v - 1)}%`, `breath lasts ${pc(v - 1)}% longer`] },
+  heart: { th: 'เตาปฏิกรณ์', en: 'Reactor', z: 1, v: { core: 1.0, yak: 1.76, azat: 2.1, sol: 6 }, s: v => [`เติมเองเร็ว ×${v}`, `refills itself ×${v}`] },
   nerve: { th: 'ประสาท', en: 'Nerves', z: 1, v: { cent: .97, naga: .93, nidh: .89, rover: .82, other: .78, sol: .6 }, low: 1, s: v => [`ทักษะกลับมาเร็วขึ้น ${pc(1 - v)}%`, `skills return ${pc(1 - v)}% sooner`] },
   fins: { th: 'ครีบ', en: 'Fins', z: 1, v: { squid: 1.3, naga: 1.45, jelly: 1.6 }, s: v => [`ว่ายเร็วขึ้น ${pc(v - 1)}%`, `swims ${pc(v - 1)}% faster`] },
 };
 // things only one animal has ever been able to do. Nobody can do them better, so nobody replaces them
-export const FATE = ['cat', 'cent', 'riv', 'yak', 'krut', 'naga', 'typh', 'nidh', 'apep', 'azat', 'hare', 'rahu', 'ares', 'jelly', 'eye', 'other'];
+export const FATE = ['cat', 'cent', 'riv', 'yak', 'krut', 'naga', 'typh', 'nidh', 'apep', 'azat', 'other'];
 export const gene = { got: [] };
 let sig = -1, B = {};
 const calc = got => { const o = {}; for (const k in LOCI) { const c = LOCI[k]; let id = null, v = c.z; for (const g of got) { const q = c.v[g]; if (q !== undefined && (id === null || (c.low ? q < v : q > v))) { id = g; v = q; } } o[k] = { id, v }; } return o; };

@@ -11,14 +11,12 @@ G.fate = (d, x, z, src) => { const l = G.liz, L = l.L; if (d < 3) return d;
   if (l.hp - d <= 0 && has('nidh') && S.cn <= 0) { S.cn = 70; l.hp = 34; game.inv = 2.2; G.tstop = Math.max(G.tstop || 0, 1.4); G.audio.nidh?.(); G.audio.roar(L * 1.3); G.shake(1.2); G.flashW = .3; hole(l.D[4].clone(), L * .8, .7, '#7aff8a', { own: 1 }); swirl(l.D[4], L, '#7aff8a', 40); l.roar = 1; l.rdur = 1; emit('fate', 'nidh'); return 0; }
   if (l.hp - d < 34 && has('yak') && S.cy <= 0) { S.cy = 48; S.y = Math.max(S.y, 2.6); S.tb = .2; game.inv = 2.6; G.audio.clang(l.pos.x, l.pos.z); G.flashW = .25; sky.fl = 1; emit('fate', 'yak'); return d * .25; }
   return d; };
-// the war god's share of it: the worse it is going, the harder he hits
-export const rage = () => has('ares') ? .45 * smooth(75, 15, G.liz?.hp ?? 100) : 0;
 export function updateGods(dt) { const l = G.liz, L = l.L, f = G.foe; for (const k of ['cy', 'cn', 'cz', 'blink']) S[k] = Math.max(0, (S[k] || 0) - dt); if (G.tstop > 0) { G.tstop -= dt; G.desK = Math.max(G.desK || 0, .55 * smooth(0, .3, G.tstop));  } G.wrp = damp(G.wrp || 0, 0, 3, dt); if (S.blink > 0) G.hueK = S.blink * 2.4;
   if ((S.ht -= dt) < 0) { S.ht = .12; S.h.push({ hp: l.hp, f, tk: f?.took || 0, D: [0, 2, 4, 6, 8, 11].map(i => [l.D[i].x, l.D[i].y, l.D[i].z]) }); if (S.h.length > 50) S.h.shift(); }
   if (!l.dying) { if (S.heal > 0) { const q = Math.min(S.heal, dt * 9); S.heal -= q; l.hp = Math.min(100, l.hp + q); if (Math.random() < dt * 14) { const p = l.D[1 + (Math.random() * 9 | 0)]; fx.glow(p.x + rn() * L * .12, p.y, p.z + rn() * L * .12, L * .03, '#fff0a0', 4, .8, [0, L * .3, 0]); } } let r = gv('blood'); if (has('krut') && game.noHit > 4) r += .8; if (has('naga') && l.inWater) r += 1.4; if (r && l.hp < 100) l.hp = Math.min(100, l.hp + r * dt); }
   // gold
   if (S.y > 0) { S.y -= dt; S.c = [1, .66, .16]; game.inv = Math.max(game.inv, .12); storm(dt, 1); G.dim = Math.max(G.dim || 0, .18); if ((S.tb -= dt) < 0) { S.tb = .34; const T = K().target(8), q = T.at(), x = q.x + rn() * L * .3, z = q.z + rn() * L * .3; K().zig(x, q.y, z, L * 3.4, L * .045, '#ffe6a0', .3); G.audio.zap(x, z); sky.fl = Math.max(sky.fl || 0, .5); fx.blast(x, q.y, z, L * .10, 5, '#ffd98a'); G.shake(.25); G.blow(x, q.y, z, L * .26, { d: 3.6, stun: .15, b: 2 }); const p = l.D[1 + (Math.random() * 8 | 0)]; K().zig(p.x, p.y, p.z, L * 2, L * .02, '#ffe6a0', .2); } if (S.y <= 0) S.y = 0; }
-  G.might = gv('muscle') * (1 + rage()); G.heavy = 0;
+  G.might = gv('muscle'); G.heavy = 0;
   // his own element, worn for a moment
   if (S.sk > 0) { S.sk -= dt; if (S.y <= 0 && G.ess) { _k.set(G.ess.A).lerp(_k2.set(G.ess.B), .3); S.c = [_k.r, _k.g, _k.b]; } }
   S.gk = damp(S.gk, S.y > 0 ? 1 : S.sk > 0 ? .17 : 0, 7, dt); LU.uGd.value.set(S.c[0], S.c[1], S.c[2], S.gk * (S.y > 0 && S.y < 1 ? .55 + .45 * Math.sin(G.time * 22) : 1)); }

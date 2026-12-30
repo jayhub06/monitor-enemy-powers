@@ -3,7 +3,7 @@ import { THREE, clamp, damp, smooth, lerp, TAU } from './util.js'; import { G, e
 export const my = { got: [], n: 0, m: null, mul: () => 1 + .07 * my.n };
 const flat = (x, z) => Math.max(terrainH(x, z), WATER_Y);
 // who counts as one, and the colour of the light they give off
-export const EL = { yak: { c: '#ffd25a' }, krut: { c: '#ffc23a' }, naga: { c: '#3affc4' }, ghid: { c: '#ffe14a' }, typh: { c: '#ff5a1a' }, nidh: { c: '#6aff7a' }, apep: { c: '#8a4aff' }, azat: { c: '#7affea' }, rahu: { c: '#ff2a3c' }, ares: { c: '#ff5a2a' }, eye: { c: '#ffb08a' }, sol: { c: '#ffd36a' } };
+export const EL = { yak: { c: '#ffd25a' }, krut: { c: '#ffc23a' }, naga: { c: '#3affc4' }, ghid: { c: '#ffe14a' }, typh: { c: '#ff5a1a' }, nidh: { c: '#6aff7a' }, apep: { c: '#8a4aff' }, azat: { c: '#7affea' }, sol: { c: '#ffd36a' } };
 export const isMyth = id => !!EL[id];
 // the breath and the skills are made of the same stuff, so they are the same two colours
 const _c = new THREE.Color(), _d = new THREE.Color(); export const elCol = (t, o = _c) => { const e = G.ess; if (!my.n || !e) return null; return o.set(e.A).lerp(_d.set(e.B), .22 + .22 * Math.sin(t * 2.4)); };

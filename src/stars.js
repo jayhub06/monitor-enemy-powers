@@ -10,10 +10,6 @@ for (const id in big1) { DEF[id].tough *= id === 'other' ? .62 : id === 'rahu' ?
 
 // ===== the gifts
 export const star = { u: 0, e: 0, twin: 0 };
-// hare: the elixir. Every power he uses mends him. other: one in three of them happens twice
-on('power', () => { const l = G.liz; if (!l || l.dying) return; if (has('hare')) gods.heal += 5; if (has('other') && ++star.u % 3 === 0) { const s = powers.slots[powers.last]; if (s) K().later(1.5, () => { if (l.dying || l.pow) return; again(s); emit('fate', 'twin'); }); } });
-// rahu: some of whatever he takes out of them goes into him. Called from the place that keeps count
-G.sip = d => { if (has('rahu') && !G.liz.dying) G.liz.hp = Math.min(100, G.liz.hp + Math.min(1.2, d * .2)); };
-// jelly: anyone who hits him is holding on to a power line. eye: the storm round him takes the edge off what gets through
-on('hurt', ({ d, src }) => { if (has('jelly') && src === 'foe' && d > 3 && star.e < G.time) { star.e = G.time + 1.4; const f = G.foe, l = G.liz; if (live(f)) { const p = f.aim(V()); K().ebeam(.3, v => v.copy(l.D[4]), v => v.copy(f.aim(_a)), { r: l.L * .02, c: '#8af0ff', jag: 1, own: { d: .1 } }); G.audio.zap(p.x, p.z); K().strike(f, { d: 5, stun: .5 }, p.x, p.y, p.z); } } });
+// Nothing from the first three planets gives him a power: he only ate those to stay alive out there. The one that does was a lizard. other: one in three of them happens twice
+on('power', () => { const l = G.liz; if (!l || l.dying) return; if (has('other') && ++star.u % 3 === 0) { const s = powers.slots[powers.last]; if (s) K().later(1.5, () => { if (l.dying || l.pow) return; again(s); emit('fate', 'twin'); }); } });
 const off = () => { star.u = 0; star.e = 0; }; on('die', off); on('start', off);

@@ -21,9 +21,11 @@ export const PLAN = { 1: { ids: ['cat'] }, 2: { ids: ['bo', 'py', 'croc'] }, 3: 
 // who has to go first
 export const AFTER = { naga: ['squid'], azat: ['nidh', 'apep'], rahu: ['hare'], yak: ['cock'], ares: ['rover'], eye: ['jelly'] };
 // how strong each of them is. Eating one puts all of it on the bar. The last one is worth everybody else put together
-export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 120, yak: 240, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, other: 60000, sol: 150000 };
+export const PW = { cat: 8, bo: 20, py: 26, croc: 34, cent: 60, crab: 70, riv: 85, core: 90, cock: 120, yak: 240, krut: 300, naga: 280, squid: 260, riv2: 480, ghid: 560, typh: 620, nidh: 800, apep: 850, azat: 5000, hare: 3200, rahu: 6400, rover: 6000, ares: 12000, jelly: 10000, eye: 20000, home: 30000, other: 60000, sol: 150000 };
 // Animals he can beat with the body he already has. These he cannot: whoever is on this list forces him to change shape, there and then
-export const MYTH = new Set(['yak', 'krut', 'naga', 'riv2', 'ghid', 'typh', 'nidh', 'apep', 'azat', 'hare', 'rahu', 'rover', 'ares', 'jelly', 'eye', 'other', 'sol']);
+export const MYTH = new Set(['yak', 'krut', 'naga', 'riv2', 'ghid', 'typh', 'nidh', 'apep', 'azat', 'hare', 'rahu', 'rover', 'ares', 'jelly', 'eye', 'home', 'other', 'sol']);
+// From out there he takes no powers. He cannot breathe, stand or stay warm on another planet, so he eats what can, and his body copies the parts that keep it alive. In this order
+export const ALIEN = ['hare', 'rahu', 'rover', 'ares', 'jelly', 'eye'], isAlien = k => ALIEN.includes(k), isAdapt = f => /^azat\d$/.test(f), adaptOf = has => { const n = ALIEN.filter(has).length; return n ? 'azat' + n : 'azat'; };
 // how big he ends up: part of the way for each of them that is gone
 export const sizeAt = (s, has) => { const I = PLAN[s].ids.filter(k => MYTH.has(k)); return I.length ? lerp(SIZE[s], SIZE[s + 1] || END, I.filter(has).length / I.length) : SIZE[s + 1]; };
 // every body he has ever had: Thai, English, and what it was that made it necessary
@@ -41,13 +43,14 @@ export const BODY = {
   nidh: ['ไม่เหลือเนื้อ', 'Lean Years', 'มันกินทุกอย่างที่นิ่ม เขาเลยไม่เหลืออะไรนิ่ม', 'It eats whatever is soft. So he has nothing soft left'],
   apep: ['หัวลิ่ม', 'Wedgehead', 'ถูกกลืนใต้ดินที่ไม่มีแสง หัวเลยเป็นลิ่ม มือเป็นพลั่ว', 'He was swallowed underground, in the dark. His head became a wedge and his hands became shovels'],
   azat: ['สี่มือ', 'Four Hands', 'มันมาจากทุกทิศพร้อมกัน สองมือไม่พอ', 'It came from every side at once. Two hands were not enough'],
-  hare: ['ขายาว', 'Longshanks', 'ตามมันไม่ทัน ขาหลังเลยยาวเป็นสองเท่า', 'He could not catch it. His hind legs took that personally'],
-  rahu: ['ปากกว้างกว่า', 'Bigger Mouth', 'มันพยายามกลืนเขา เขาเลยอ้าให้กว้างกว่า', 'It tried to swallow him. He grew a mouth that could swallow it first'],
-  rover: ['เกล็ดซ้อน', 'Shingleback', 'สว่านกับใบเลื่อยหาทุกร่อง เกล็ดเลยซ้อนกันจนไม่มีร่อง', 'Drills and saws went for every gap. So the scales overlap and there are no gaps'],
-  ares: ['เกราะสงคราม', 'Warplate', 'ไม่ได้หลบหอกของเทพสงคราม แค่หนากว่าหอก', 'He never learned to dodge the god of war’s spear. He got thicker than the spear'],
-  jelly: ['ใบเรือพายุ', 'Stormsail', 'ไม่มีพื้นให้ยืน เลยสร้างใบเรือกับหางสามเส้นไว้ทรงตัว', 'There was no ground to stand on. A sail and three tails keep him upright in the wind'],
-  eye: ['คมลม', 'Windcutter', 'ลมสี่ร้อยปีฉีกทุกอย่างที่กว้าง เขาเลยเหลือแต่คม', 'Four hundred years of wind tears off anything wide. What is left of him is an edge'],
-  other: ['สิ่งที่มันไม่เคยเห็น', 'Never Seen Before', 'มันมาถึงก่อน และมันแพ้ ไม่เหลือใครให้เรียนรู้อีก', 'It got there first, and it still lost. There is nobody left to learn from'],
+  azat1: ['สี่มือ ผิวสุญญากาศ', 'Four Hands, Vacuum Hide', 'ดวงจันทร์ไม่มีอากาศ เขาต้องกินกระต่ายเพื่อรอด หนังเลยปิดสนิท ขายาวขึ้น รสชาติแย่มาก', 'There is no air up here. He ate the hare to live, and hated it. His skin has sealed and his legs have grown for the low gravity'],
+  azat2: ['สี่มือ ตาในเงา', 'Four Hands, Dark Eyes', 'ที่นี่มืดสนิท ตาเลยเพิ่มเป็นสี่คู่ กรามหนาขึ้น ส่วนรสชาตินั้นเขาไม่อยากพูดถึง', 'Out here the dark is total. Now he has four pairs of eyes and a deeper jaw. The meal itself he would rather forget'],
+  azat3: ['สี่มือ กรงเล็บเหล็ก', 'Four Hands, Iron Claws', 'ฝุ่นดาวอังคารเป็นสนิมทั้งดวง เคี้ยวยานสำรวจเข้าไป เล็บเลยกลายเป็นเหล็ก', 'All of Mars is rust, and the rover was the only thing on it to chew. His claws and forearms have turned to iron'],
+  azat4: ['สี่มือ บ่าศึก', 'Four Hands, War Shoulders', 'หอกของเทพสงครามยังติดคออยู่ บ่าเลยหนาพอให้หอกเล่มต่อไปหัก', 'He is still picking the spear out of his teeth. The next one will break on these shoulders'],
+  azat5: ['สี่มือ คอแรงดัน', 'Four Hands, Pressure Neck', 'ดาวพฤหัสบดีบีบทุกอย่างจนแบน คอกับอกเลยหนาขึ้น มีครีบไว้ทรงตัวกลางลม เขาคายออกมาสองครั้ง', 'Jupiter crushes whatever lands on it. His neck and chest thickened, and fins keep him steady in the wind. He threw up twice'],
+  azat6: ['สี่มือ หงอนลม', 'Four Hands, Wind Crest', 'ลมสี่ร้อยปีลู่ทุกอย่างไปข้างหลัง หงอนกับแผ่นหลังเลยลู่ตาม นี่คือตัวสุดท้ายที่เขาจะยอมกิน', 'Four hundred years of wind swept his crest and his back plates flat behind him. He has decided that was the last one'],
+  home: ['ลูกแผ่นดิน', 'Earthborn', 'เขาคายดาวทุกดวงทิ้ง สิ่งที่เหลือคือทุกตัวที่โลกเคยส่งมาสู้กับเขา รวมกันเป็นตัวเดียว', 'He spat every other planet out. What is left is everything Earth ever sent to stop him, all of it in one skin'],
+  other: ['สิ่งที่มันไม่เคยเห็น', 'Never Seen Before', 'พลังต่างดาวเดียวที่เขายอมรับ เพราะมันเคยเป็นกิ้งก่าเหมือนกัน', 'The one alien power he will take. It was a lizard too, once'],
   sol: ['ซี่โครงขังตะวัน', 'Sunkeeper', 'กินดวงอาทิตย์แล้วต้องมีที่เก็บ', 'He ate the Sun. Something had to be built strong enough to keep it in'],
 };
 // a full bar, in the same units, and how much of it ordinary food is able to fill
@@ -76,11 +79,12 @@ export const ORG = {
   nidh: ['ผู้ไม่ยอมตาย', 'Will not die', 'เลือดหมดแล้วลุกได้อีกหนึ่งครั้งทุก 70 วินาที', 'When you should be dead, you are not. Once every 70 seconds. Carcasses give double'],
   apep: ['ผู้กลืนอำนาจ', 'Eater of powers', 'ยิ่งโดนตี คูลดาวน์ยิ่งลด ลงพื้นแล้วดินแยก', 'Every hit you take is eaten: your skills come back sooner. The ground breaks when you land'],
   azat: ['ต้นเหตุ', 'The cause', 'ทุก 15 วินาที การโจมตีแรงๆ หนึ่งครั้งจะไม่เคยเกิดขึ้น', 'Every 15 seconds, one heavy blow turns out never to have happened'],
-  hare: ['ยาอายุวัฒนะ', 'The elixir', 'ใช้ทักษะทุกครั้ง ฟื้นเลือด 5', 'What it was pounding up there all along. Every skill you use heals you 5'],
-  rahu: ['ลำคอไร้ก้น', 'Bottomless throat', 'ทุกแผลที่คุณทำ ไหลกลับมาเป็นเลือดของคุณ', 'Part of every wound you make comes back to you as blood'],
-  rover: ['ภารกิจไม่มีวันจบ', 'Mission extended', 'ทักษะกลับมาเร็วขึ้นอีก หางเจาะทะลุหิน', 'It was built for ninety days. Your skills come back far sooner, and the tail goes through rock'],
-  ares: ['กล้ามเนื้อสนิม', 'War muscle', 'ยิ่งเลือดน้อย ยิ่งแรง สูงสุด 45%', 'The worse it is going, the harder you hit. Up to 45%'],
-  jelly: ['เยื่อสายฟ้า', 'Storm membrane', 'ใครตีคุณ โดนไฟฟ้าช็อตกลับ', 'Anyone who hits you is holding on to a power line'],
-  eye: ['ตาที่ไม่หลับ', 'The unblinking eye', 'พายุรอบตัวรับแรงแทน เจ็บน้อยลงเกือบครึ่ง', 'A storm four hundred years old stands between you and everything. Hits land at about half'],
+  hare: ['ขาไร้น้ำหนัก', 'Low-gravity legs', 'ขาหลังยาวขึ้น หนังปิดสนิท เร็วขึ้น โดดไกลขึ้น', 'Longer hind legs and sealed skin. Faster, with a much bigger leap'],
+  rahu: ['ตาในเงามืด', 'Eyes for the dark', 'ตาสี่คู่ กรามหนาขึ้น แผลปิดเร็วขึ้น', 'Four pairs of eyes and a deeper jaw. Bites go deeper and wounds close sooner'],
+  rover: ['กรงเล็บเหล็ก', 'Iron claws', 'เล็บ แขน และหางมีเหล็ก หางแรงขึ้น', 'Iron in the claws, the forearms and the tail. The tail lands much harder'],
+  ares: ['บ่าศึก', 'War shoulders', 'บ่าหนา กล้ามเนื้อมากขึ้น เจ็บน้อยลง', 'Shoulders thick enough to break a spear. More muscle, and hits hurt less'],
+  jelly: ['คอแรงดัน', 'Pressure neck', 'คอหนา มีครีบ ปอดใหญ่ขึ้น', 'A neck that cannot be crushed, fins to steer with, and bigger lungs'],
+  eye: ['หงอนลม', 'Wind crest', 'หงอนกับแผ่นหลังลู่ไปข้างหลัง หนังหนาที่สุด', 'Crest and back plates swept flat by the storm. The toughest hide he has had, and the deepest lungs'],
+  home: ['ทุกตัวที่โลกส่งมา', 'Everything Earth sent', 'ตำนานทั้งเก้าอยู่ในทุกท่า', 'All nine of Earth’s myths are in every one of these moves'],
   other: ['สิ่งที่มันกินมา', 'Everything it ever ate', 'ทุกสามทักษะ เงาจะทำซ้ำให้อีกครั้ง', 'Every third skill, your shadow does it again'],
   sol: ['ดวงอาทิตย์', 'The Sun', 'พลังทั้งหมดที่มี', 'The power of the Sun'] };
