@@ -54,7 +54,7 @@ export function bakeEnv() { sky.lastEnv = -9; const rt = sky.pm.fromScene(sky.en
 let nextBolt = 6;
 export function lightning(k = 1) { u.uBolt.value.set(Math.random() * 6.28, .35 + Math.random() * .3, Math.random() * 10, 2.5 * k); sky.fl = k; G.audio?.thunder(.4 + Math.random() * 2.2, k); }
 export function updateSky(dt, cam) {
-  if (sky.run && !G.menu) { const k = Math.floor(sky.tod); applyTod(sky.tod + dt / DUR[k]); }
+  if (sky.run && !G.menu) { sky.tod = (sky.tod % 8 + 8) % 8 || 0; const k = Math.floor(sky.tod); applyTod(sky.tod + dt / DUR[k]); }
   if (sky.fl > 0) { sky.fl -= dt * 1.6; const f = Math.max(0, sky.fl); U.uFlash.value = f * f * (.55 + .45 * Math.sin(G.time * 60)) * .55; u.uBolt.value.w = Math.max(0, f * 3 - 1); } else { U.uFlash.value = 0; u.uBolt.value.w = 0; }
   if (U.uRain.value > .42) { nextBolt -= dt; if (nextBolt < 0) { nextBolt = 5 + Math.random() * 12; lightning(.5 + Math.random() * .6); } }
   U.uBlk.value += ((G.blk || 0) - U.uBlk.value) * Math.min(1, dt * 1.5);

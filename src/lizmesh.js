@@ -1,7 +1,7 @@
 import { THREE, RNG, TAU, PI, lerp, clamp, canvasTex, normalFromHeight, inv, smooth } from './util.js';
 import { patch, U } from './core.js';
 export const SJ = [.095, .135, .175, .215, .265, .315, .365, .42, .465, .51, .555, .60, .65, .70, .75, .80, .85, .90, .95, .995];
-export const NS = SJ.length, HEAD = 0, CH = 3, HIP = 7, JAW = NS, LEG0 = NS + 1, NB = NS + 1 + 18, S0 = .215, XN = 72, NBX = NB + XN; // the last ones are spare: wings, cloth, clubs, other people's necks
+export const NS = SJ.length, HEAD = 0, CH = 3, HIP = 7, JAW = NS, LEG0 = NS + 1, NB = NS + 1 + 18, S0 = .215, XN = 116, NBX = NB + XN; // the last ones are spare: wings, cloth, clubs, other people's necks
 export const LEGL = { up: .072, lo: .072, ft: .02 };
 const key = (t, k) => { for (let i = 0; i < k.length - 1; i++) if (t <= k[i + 1][0]) { const a = k[i], b = k[i + 1], f = smooth(a[0], b[0], t), g = inv(a[0], b[0], t), m = (f + g) / 2; return a.slice(1).map((v, j) => lerp(v, b[j + 1], m)); } return k[k.length - 1].slice(1); };
 // s: halfwidth, halfheight, centre y

@@ -23,8 +23,8 @@ function inhale(p, L, k, dt) {
   if (k > .12) for (let id = 0; id < my.n; id++) { if (Math.random() > n * .5) continue; const a = Math.random() * TAU, r = L * (.5 + Math.random() * .9), x = l.pos.x + Math.cos(a) * r, z = l.pos.z + Math.sin(a) * r, y = flat(x, z); const e = new THREE.Color(id & 1 ? G.ess?.B : G.ess?.A), o = { r: e.r, gg: e.g, b: e.b, e: 4.5, s: L * .014, g: -L * .010 };
     if (id === 'krut') { t2.copy(U.uSunDir.value); if (t2.y < .15) t2.set(.3, .9, .3); to(p.x + t2.x * L * 1.9 + rn() * L * .7, p.y + t2.y * L * 1.9, p.z + t2.z * L * 1.9 + rn() * L * .7, p, .55, { ...o, s: L * .020 }); }
     else if (id === 'naga') { if ((arc -= .12) < 0) { arc = 1; const s = new THREE.Vector3(x, y, z); G.kit.ebeam(.22, v => v.copy(s), v => v.copy(l.mouth), { r: L * .006, c: G.ess?.A || "#7affd8", jag: 1, own: { d: 0 } }); } }
-    else if (id === 'ghid') to(x, y, z, p, 1.1, { ty: 3, s: L * (.010 + Math.random() * .016), r: .42, gg: .38, b: .30, e: 0, vr: 5 });
-    else if (id === 'apep') to(x, y + Math.random() * L, z, p, .8, { ty: 0, s: L * .10, g: -L * .08, r: .03, gg: .01, b: .06, a: .75, e: 0 });
+    else if (id === 'hydra') to(x, y, z, p, 1.1, { ty: 2, s: L * (.010 + Math.random() * .014), r: .35, gg: .95, b: .10, a: .9, e: .9, vr: 2 });
+    else if (id === 'apep') to(x, y + Math.random() * L, z, p, .8, { ty: 0, s: L * .10, g: -L * .08, r: .03, gg: .015, b: .01, a: .75, e: 0 });
     else to(x, y, z, p, .85, o); }
 }
 const down = () => { const l = G.liz; orb.visible = wind.visible = false; l.brc = 0; keepLock(false); G.audio.breath('off'); breath.ph = 0; breath.k = 0; if (!burst.shots.length) U.uBL.value.w = 0; };
