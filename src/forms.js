@@ -47,7 +47,7 @@ export const BODY = {
   ares: ['เกราะสงคราม', 'Warplate', 'ไม่ได้หลบหอกของเทพสงคราม แค่หนากว่าหอก', 'He never learned to dodge the god of war’s spear. He got thicker than the spear'],
   jelly: ['ใบเรือพายุ', 'Stormsail', 'ไม่มีพื้นให้ยืน เลยสร้างใบเรือกับหางสามเส้นไว้ทรงตัว', 'There was no ground to stand on. A sail and three tails keep him upright in the wind'],
   eye: ['คมลม', 'Windcutter', 'ลมสี่ร้อยปีฉีกทุกอย่างที่กว้าง เขาเลยเหลือแต่คม', 'Four hundred years of wind tears off anything wide. What is left of him is an edge'],
-  other: ['สิ่งที่มันไม่เคยเห็น', 'Never Seen Before', 'มันรู้จักทุกร่างที่เขาเคยเป็น เขาเลยต้องเป็นสิ่งใหม่', 'It knew every body he had ever had. So he had to become one it did not'],
+  other: ['สิ่งที่มันไม่เคยเห็น', 'Never Seen Before', 'มันมาถึงก่อน และมันแพ้ ไม่เหลือใครให้เรียนรู้อีก', 'It got there first, and it still lost. There is nobody left to learn from'],
   sol: ['ซี่โครงขังตะวัน', 'Sunkeeper', 'กินดวงอาทิตย์แล้วต้องมีที่เก็บ', 'He ate the Sun. Something had to be built strong enough to keep it in'],
 };
 // a full bar, in the same units, and how much of it ordinary food is able to fill

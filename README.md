@@ -10,6 +10,8 @@ The blast is nuclear while he is still an animal. After that it is whatever forc
 
 For every part of his body the best trait he ever ate is awake and the lesser ones sleep. Press T to see his body, his moves, where they came from, and the bloodline.
 
+On the Sun, before the last fight, everything stops and every monster he ever ate is laid out. Pick four: one for the jaws, one for the claws, one for the tail, one for the heart. They become one body with its own shape and name. Each monster has a character (it holds, wounds, throws, crushes or cheats), and the heart reacts with the other three, so every move ends in something none of them could do alone. There are 15 of those endings. Three recommendations are worked out by trying all 255,024 bodies. The Sun Keeper takes four of the monsters you left behind and is always your equal.
+
 It is built with Three.js. Every model, texture and sound is generated in code, and the build is a single HTML file that works offline.
 
 ## Play
@@ -48,11 +50,11 @@ Phones and tablets get on-screen buttons.
 
 ## Folders
 
-- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the four skill slots, `skills.js`, `skill2.js` and `skill3.js` the 104 moves, `moves.js` the parts they are made of, `law.js` what every move carries from everything before it, `recipes.js` and `wear.js` the bodies, `bio.js` the bar and the change, `genes.js` which traits are kept and which sleep, `blasts.js` and `doom.js` what the blast turns into, `cata.js` the storms, water, beams, black holes and folding ground they are made of, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `yak.js` the temple giant, `wrath.js` what each god does to you, `gods.js` and `stars.js` what you can do once you have eaten one on Earth or off it, `godfx.js` the water, circles and holes they share, `wounds.js` and `wreck.js` what the breath does to a body and to a city, `mythic.js` how his element shows in his breath and glow, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipe for each evolution, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
+- `src/` the game. `forms.js` lists the stages and what each monster is worth, `powers.js` the four skill slots, `skills.js`, `skill2.js` and `skill3.js` the 104 moves, `moves.js` the parts they are made of, `law.js` what every move carries from everything before it, `recipes.js` and `wear.js` the bodies, `bio.js` the bar and the change, `genes.js` which traits are kept and which sleep, `blasts.js` and `doom.js` what the blast turns into, `cata.js` the storms, water, beams, black holes and folding ground they are made of, `cosmos.js` and `space.js` the portal and the four worlds, `cosfoes.js` the monsters out there, `choose.js` the choosing before the last fight, `graft.js` the numbers behind it, `bonds.js` the 15 ways two powers react, `yak.js` the temple giant, `wrath.js` what each god does to you, `gods.js` and `stars.js` what you can do once you have eaten one on Earth or off it, `godfx.js` the water, circles and holes they share, `wounds.js` and `wreck.js` what the breath does to a body and to a city, `mythic.js` how his element shows in his breath and glow, `body.js` the sculptor that builds a body from a recipe, `recipes.js` the recipe for each evolution, `wear.js` the change from one body to the next, `beam.js` and `burst.js` the two breaths, `evohud.js` the evolution bar and power slots, `beasts.js`, `foes.js`, `myth.js` and `boss.js` hold the enemies, `bio.js` the body.
 - `docs/` the published build that GitHub Pages serves. Update it with `npm run release`.
-- `test/` browser test scripts. They need Playwright, which is not in `package.json`. `bot.js` plays the game by itself.
+- `test/` browser test scripts. They need Playwright, which is not in `package.json`. `bot.js` plays the game by itself. `graft.js` needs no browser: it checks that the three recommendations are true.
 
-Versions 1 to 13 are separate commits.
+Versions 1 to 14 are separate commits.
 
 ## Licence
 

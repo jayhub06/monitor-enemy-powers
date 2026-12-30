@@ -1,6 +1,6 @@
 // ---------- What he learned from whom. Nobody's move is kept: each one is the last thing he could do with that part of him, after surviving somebody who did it better. Jaw, claw, tail, and the one he saves. ----------
 import { V, rn, UP, K, live, back, pk, run, later, pose, paw, tip, fwd, side, put, yawTo, dash, cling, mob, hold, lift, tilt, sq, move, hurl, hit, dirt, stone, thump, snap, town, DIM, own, give, quake, rock, eul, aimQ, chunk, rubble, tube, orb, disc, trail, gouge, bolt, remember, ghost, clamp, lerp, damp, smooth, inv, hyp, TAU, PI, THREE, G, fx, scar, game, gods, isWater, terrainH, WATER_Y, flat, bendW, ray, debris, WLD } from './moves.js';
-import { strikes } from './skill2.js'; import { logHit } from './skill3.js'; import { clearMoves } from './moves.js'; import { ACTS } from './powers.js';
+import { strikes } from './skill2.js'; import { logHit } from './skill3.js'; import { clearMoves } from './moves.js'; import { ACTS } from './powers.js'; import './bonds.js';
 const A = new Proxy({}, { get: (o, k) => (...a) => G.audio[k]?.(...a) }), HIDE = '#f4efe2';
 const under = (T, l) => { const p = T.at(); return l.sub || T.f?.d.fly || T.f?.d.sea ? Math.max(l.sub ? -1e9 : flat(p.x, p.z), p.y - G.L * .55) : flat(p.x, p.z); };
 const rear = (l, t) => { l.stand = 1; later(t, () => { if (l.stand === 1) l.stand = 0; }); }, low = (l, t) => { l.stand = -1; later(t, () => { if (l.stand === -1) l.stand = 0; }); }, yell = (l, t, k = 1) => { l.roar = 1; l.rdur = t; A.roar(l.L * k); };

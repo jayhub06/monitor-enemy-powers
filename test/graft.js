@@ -1,0 +1,7 @@
+// the numbers on the choosing screen are claims. Check them. Run: node test/graft.js
+import('../src/graft.js').catch(e => { console.log(e.message); process.exit(1); }).then(({ best, strength, ROLE, rival }) => {
+  const got = Object.keys(ROLE).filter(k => k !== 'other' && k !== 'sol'); let mo = 0, md = 0, mt = 0, lo = 1e9, hi = 0; const t0 = performance.now(), R = ['hit', 'last', 'all'].map(h => best(got, h)), ms = performance.now() - t0;
+  for (const a of got) for (const b of got) if (b !== a) for (const c of got) if (c !== a && c !== b) for (const d of got) if (d !== a && d !== b && d !== c) { const s = strength([a, b, c, d], got); mo = Math.max(mo, s.off); md = Math.max(md, s.def); mt++; lo = Math.min(lo, s.total); hi = Math.max(hi, s.total); }
+  const [h, l, m] = R.map(p => strength(p, got)); let bad = 0; const ok = (n, v) => { console.log(v ? 'ok ' : 'BAD', n); if (!v) bad++; };
+  ok(`hits the hardest of all ${mt} bodies`, h.off > mo - 1e-9); ok('hardest to kill of them all', l.def > md - 1e-9); ok('my pick ends three different ways', new Set(R[2].slice(0, 3).map(k => ROLE[k])).size === 3); let w = 0; for (let i = 0; i < 40; i++) { const p = got.slice().sort(() => Math.random() - .5).slice(0, 4), r = rival(p, got); if (r.p.some(k => p.includes(k)) || new Set(r.p).size < 4) w++; } ok('the Keeper never takes one of yours', !w);
+  console.log(R.map(p => p.join() + ' ' + strength(p, got).total).join(' | '), 'range', lo, hi, ms.toFixed(0) + ' ms'); process.exit(bad ? 1 : 0); });
