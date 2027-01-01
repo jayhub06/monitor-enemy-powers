@@ -68,6 +68,7 @@ export function patch(mat, o = {}) {
         #endif
         wp_=modelMatrix*wp_; ${o.vWorld || ''} vWP=wp_.xyz; vec4 wb_=wp_; float bs_; wb_.xyz=bend(wp_.xyz,bs_); vBp=vec4(wb_.xyz,bs_); vec4 mvPosition=viewMatrix*wb_; gl_Position=projectionMatrix*mvPosition; ${o.vEnd || ''}`)
       .replace('#include <worldpos_vertex>', '#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\n vec4 worldPosition=wp_;\n#endif')
+      .replace('#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n' + (o.vShadow || ''))
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vWN=inverseTransformDirection(transformedNormal,viewMatrix);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; varying vec4 vBp;\n' + GLSL_U + GLSL_FN + (o.fPars || ''))
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (o.cut === false ? '' : `
